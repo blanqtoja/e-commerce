@@ -14,7 +14,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    opacity: 0.8;
+    opacity: 0.5;
 }
 
 .przod {
@@ -84,12 +84,44 @@ body {
     border-left: 1vw solid transparent;
     border-right: 1vw solid transparent;
     border-bottom: 7.5vw solid rgb(165, 18, 18);
-    border-radius: 40% 40% 80% 80% / 10% 10% 10% 10%;
+    border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%;
     transform: rotate(180deg);
 }
-    
-    /* border-bottom: 8px solid #000000;
-    top: 45%;
-    left: 50%;
-    transform: translate(-50%, -50%); */
-/* } */
+
+
+.blotnik-gora {
+    position: absolute;
+    width: 50%; /* szerokość górnej podstawy */
+    height: 0;
+    top:46%;
+    border-left: 1.2vw solid transparent;
+    border-right: 1.2vw solid transparent;
+    border-bottom: 2vw solid rgb(0, 255, 8);
+    /* border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%; */
+    /* transform: rotate(180deg); */
+}
+
+.blotnik-dol {
+    position: absolute;
+    width: 52.4%; /* szerokość górnej podstawy */
+    height: 0;
+    top:50%;
+    /* border-left: 1.2vw solid transparent;
+    border-right: 1.2vw solid transparent; */
+    border-bottom: 2vw solid rgb(0, 247, 255);
+    /* border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%; */
+    /* transform: rotate(180deg); */
+    border-bottom-left-radius: 0.5vw;
+    border-bottom-right-radius: 0.5vw;
+}
+
+.karoseria-1 {
+    position: absolute;
+    width: 50%;
+    height: 11%;
+    background-color: #ff0000;
+    border: 5px solid #cc0000;
+    border-radius: 4% 4% 0% 0% / 80% 80% 0% 0%;
+    /* border-bottom: 8px solid #000000; */
+    top: 35%;
+}
