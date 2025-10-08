@@ -83,24 +83,25 @@ body {
     top:34%;
     border-left: 1vw solid transparent;
     border-right: 1vw solid transparent;
-    /* border-bottom: 7.5vw solid #00aa00; */
-    border-bottom: 7.5vw solid #df0013;
+    border-bottom: 7.5vw solid #A6080D;
+    /* border-bottom: 7.5vw solid #df0013; */
     border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%;
     transform: rotate(180deg);
 }
-/* 
+
 .maska::after {
     content: "";
     position: absolute;
-    width: 43%;
+    width: 99.5%;
     height: 0;
-    left: -2.5%;
+    left: -1.9%;
 
-    border-left: 1vw solid transparent;
-    border-right: 1vw solid transparent;
-    border-bottom: 7.5vw solid #df0013;
+    border-top: 0.3vw solid transparent;
+    border-left: 0.9vw solid transparent;
+    border-right: 0.9vw solid transparent;
+    border-bottom: 7.3vw solid #df0013;
     border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%;
-} */
+}
 
 .blotnik-gora {
     position: absolute;
@@ -170,7 +171,7 @@ body {
     width: 4%;
     height: 6%;
     background-color: #E81223;
-    /* border: 3px solid #E81223; */
+    border: 0.2vw solid #A6080D;
     border-radius: 40% 40% / 50% 50%;
     top: 29%;
 }
@@ -218,4 +219,94 @@ body {
 }
 .opona-prawa {
     right: 22.5%;
+}
+
+.swiatlo {
+    position: absolute;
+    width: 12%;
+    height: 8%;
+    background-color: #213769;
+    border: 0.2vw solid #A6080D;
+    border-radius: 20% 20% 50% 50% / 50% 50% 20% 20%;
+    top: 50%;
+}
+
+.swiatlo-lewe {
+    left: 26%;
+}
+.swiatlo-prawe {
+    right: 26%;
+    transform: scaleX(-1);
+
+}
+
+.swiatlo-wewnetrzne {
+    position: absolute;
+    width: 23%;
+    height: 100%;
+    background-color: #C8C7BE;
+    border-radius: 80% 15% 0% 40% / 60% 100% 0% 20%;
+} 
+
+.swiatlo-okragle-1 {
+    position: absolute;
+    width: 3.5vw;
+    height: 3.5vw;
+    top: 4%;
+    left: 30%;
+    background-color: #C8C7BE;
+    border-radius: 50%;
+}
+
+
+.swiatlo-okragle-2 {
+    position: absolute;
+    width: 3.5vw;
+    height: 3.5vw;
+    top: 4%;
+    left: 65%;
+    background-color: #C8C7BE;
+    border-radius: 50%;
+}
+
+.intercooler {
+    position: absolute;
+    width: 21%;
+    height: 5vw;
+    background-color: #07000C;
+    border: 0.2vw solid #A6080D;
+    border-radius: 50% 50% 20% 20% / 15% 15% 30% 30%;
+    top: 66%;
+}
+
+.logo {
+    position: absolute;
+    width: 3vw;
+    height: 3vw;
+    background-color: #07000C;
+    border-radius: 50% / 50%;
+    top: 43%;
+    transform: scaleY(0.6);
+}
+
+.logo-inner-white {
+    position: absolute;
+    width: 2.2vw;
+    height: 2.2vw;
+    background-color: #FFFFFF;
+    border-radius: 50% / 50%;
+    top: 0.4vw;
+    left: 0.4vw;
+    transform: scaleY(0.9);
+}
+.logo-inner-black {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border: 1.1vw solid;
+    top: 0.4vw;
+    left: 0.4vw;
+    border-color: #060006 transparent #060006 transparent;
+    border-radius: 50%;
+    transform: rotate(45deg);
 }
