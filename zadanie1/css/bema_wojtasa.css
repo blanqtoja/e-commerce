@@ -1,5 +1,5 @@
 body {
-    background-image: url("./ref2.png");
+    /* background-image: url("./ref2.png"); */
     background-repeat: no-repeat;
     background-position: center center; /* wyśrodkowanie w pionie i poziomie */
     background-size: contain; /* lub 'cover' jeśli chcesz wypełnić cały ekran */
@@ -14,7 +14,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    opacity: 0.5;
+    /* opacity: 0.5; */
 }
 
 .przod {
@@ -26,10 +26,10 @@ body {
     position: absolute;
     width: 52%;
     height: 13%;
-    background-color: #ff0000;
-    border: 5px solid #cc0000;
+    background-color: #E81223;
+    border: 5px solid #A6080D;
     border-radius: 10% 10% 30% 30% / 50% 50% 20% 20%;
-    border-bottom: 8px solid #000000;
+    border-bottom: 8px solid #07000C;
     top: 55%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -38,8 +38,8 @@ body {
 .grill {
     width: 16%;
     height: 65%;
-    background-color: #555555;
-    border: 5px solid #333333;
+    background-color: #07000C;
+    border: 5px solid #07000C;
     
 }
 .grill1 {
@@ -54,22 +54,22 @@ body {
     position: absolute;
     width: 52%;
     height: 20%;
-    background-color: #ff0000;
-    border: 5px solid #2c00cc;
+    background-color: #E81223;
+    border: 5px solid #A6080D;
     border-radius: 1% 1% 30% 30% / 50% 50% 15% 15%;
-    border-top: 8px solid #000000;
+    /* border-top: 8px solid #000000; */
     top: 70%;
     left: 50%;
     transform: translate(-50%, -50%);
 }
-.lotka {
+.dokladka {
     position: absolute;
     width: 55%;
     height: 8%;
-    background-color: #ff0000;
-    border: 5px solid #cc0000;
+    background-color: #B4131E;
+    border: 5px solid #A6080D;
     border-radius: 15% 15% 80% 80% / 80% 80% 80% 80%;
-    border-bottom: 8px solid #000000;
+    border-bottom: 0.1vw solid #07000C;
     top: 79%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -83,11 +83,24 @@ body {
     top:34%;
     border-left: 1vw solid transparent;
     border-right: 1vw solid transparent;
-    border-bottom: 7.5vw solid rgb(165, 18, 18);
+    /* border-bottom: 7.5vw solid #00aa00; */
+    border-bottom: 7.5vw solid #df0013;
     border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%;
     transform: rotate(180deg);
 }
+/* 
+.maska::after {
+    content: "";
+    position: absolute;
+    width: 43%;
+    height: 0;
+    left: -2.5%;
 
+    border-left: 1vw solid transparent;
+    border-right: 1vw solid transparent;
+    border-bottom: 7.5vw solid #df0013;
+    border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%;
+} */
 
 .blotnik-gora {
     position: absolute;
@@ -96,7 +109,7 @@ body {
     top:46%;
     border-left: 1.2vw solid transparent;
     border-right: 1.2vw solid transparent;
-    border-bottom: 2vw solid rgb(0, 255, 8);
+    border-bottom: 2vw solid #E81223;
     /* border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%; */
     /* transform: rotate(180deg); */
 }
@@ -108,7 +121,7 @@ body {
     top:50%;
     /* border-left: 1.2vw solid transparent;
     border-right: 1.2vw solid transparent; */
-    border-bottom: 2vw solid rgb(0, 247, 255);
+    border-bottom: 2vw solid #E81223;
     /* border-radius: 40% 40% 80% 80% / 10% 10% 30% 30%; */
     /* transform: rotate(180deg); */
     border-bottom-left-radius: 0.5vw;
@@ -119,9 +132,90 @@ body {
     position: absolute;
     width: 50%;
     height: 11%;
-    background-color: #ff0000;
-    border: 5px solid #cc0000;
+    background-color: #E81223;
+    /* border: 5px solid #cc0000; */
     border-radius: 4% 4% 0% 0% / 80% 80% 0% 0%;
     /* border-bottom: 8px solid #000000; */
     top: 35%;
+}
+
+.dach {
+    position: absolute;
+    width: 35%;
+    /* height: 30%; */
+    /* background-color: #a200ff; */
+    border-left: 6vw solid transparent;
+    border-right: 6vw solid transparent;
+    border-bottom: 13vw solid #E81223;
+    border-top-left-radius: 40vw;
+    border-top-right-radius: 40vw;
+    top: 10%;
+}
+
+.szyba {
+    position: absolute;
+    width: 34%;
+    border-left: 6vw solid transparent;
+    border-right: 6vw solid transparent;
+    border-bottom: 12.5vw solid #060006;
+    border-top-left-radius: 90vw;
+    border-top-right-radius: 90vw;
+    border-bottom-left-radius: 5vw;
+    border-bottom-right-radius: 5vw;
+    top: 12%;
+}
+
+.lusterko {
+    position: absolute;
+    width: 4%;
+    height: 6%;
+    background-color: #E81223;
+    /* border: 3px solid #E81223; */
+    border-radius: 40% 40% / 50% 50%;
+    top: 29%;
+}
+.lusterko-lewe {
+    left: 22%;
+    transform: rotate(-10deg);
+}
+.lusterko-prawe {
+    right: 22%;
+    transform: rotate(10deg);
+}
+
+.ramie-lusterka {
+    position: absolute;
+    width: 1%;
+    height: 0;
+    border-left: 1vw solid transparent;
+    border-right: 1vw solid transparent;
+    border-bottom: 3vw solid #B4121D;
+    /* background-color: #4dff00; */
+    /* border: 2px solid #000099; */
+    top: 30%;
+}
+.ramie-lusterka-lewe {
+    left: 24.5%;
+    transform: rotate(-70deg);
+}
+.ramie-lusterka-prawe {
+    right: 24.5%;
+    transform: rotate(70deg);
+}
+
+.opona {
+    position: absolute;
+    width: 8%;
+    height: 15vw;
+    background-color: #070004;
+    /* border: 5px solid #333333; */
+    border-radius: 30%/15%;
+    top: 54%;
+}
+
+.opona-lewa {
+    left: 22.5%;
+}
+.opona-prawa {
+    right: 22.5%;
 }
