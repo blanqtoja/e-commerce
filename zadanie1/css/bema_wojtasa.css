@@ -306,7 +306,7 @@ body {
     border: 1.1vw solid;
     top: 0.4vw;
     left: 0.4vw;
-    border-color: #060006 transparent #060006 transparent;
+    border-color: transparent #060006 transparent #060006;
     border-radius: 50%;
     transform: rotate(45deg);
 }
