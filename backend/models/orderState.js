@@ -1,0 +1,19 @@
+// Stan Zamówienia:
+//  nazwa(typu tekst) - predefiniowane w bazie stany:
+//          NIEZATWIERDZONE,
+//          ZATWIERDZONE,
+//          ANULOWANE,
+//          ZREALIZOWANE(nazwy można przetłumaczyć na angielski)
+
+import mongoose from "mongoose";
+
+const orderStateSchema = new mongoose.Schema({
+    name: {
+        type: Text,
+        enum: ['NOT_APPROVED', 'APPROVED', 'CANCELED', 'COMPLETED'],
+        required: true
+    }
+
+})
+
+export default mongoose.model(OrderState, orderStateSchema)
