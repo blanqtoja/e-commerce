@@ -6,19 +6,21 @@
 // kategoria towaru (jedno obowiązkowe odniesienie do encji Kategoria)
 
 import mongoose from 'mongoose';
+import { Schema } from 'mongoose';
 
 const productSchema = new mongoose.Schema({
     name:
     {
-        type: Text,
+        type: String,
         required: true,
         minlength: 2,
         maxlength: 100
     },
-    description: Text,
-    price: Double,
-    weight: Double,
-    category: mongoose.Schema.Types.ObjectId, ref: "Category"
+    description: String,
+    price: Number,
+    weight: Number,
+    category: String
+    // category: { type: Schema.Types.ObjectId, ref: 'Category', ref: "Category" } // uncomment later
 })
 
 export default mongoose.model("Product", productSchema);

@@ -4,45 +4,54 @@
 //       dodanie elementu, 
 //       zmiana elementu (dowolna właściwość poza identyfikatorem)
 
-import express from 'express'
-import { getDB } from '../db.js';
+import express from 'express';
+import Product from '../models/product.js';
 
 const productRouter = express.Router();
 
 // Insert product do db
 productRouter.post('/', async (req, res) => {
-    // Check if req has properties
-    if (req.body && Object.keys(req.body).length > 0) {
-        try {
-            console.log('post req');
-            console.log(req.body);
-
-            const db = getDB();
-            const productsColl = db.collection("products");
-            const result = await productsColl.insertOne(req.body);
-            console.log(
-                `A document was inserted with the _id: ${result.insertedId}`,
-            );
-            res.status(201, `Product was inserted with id: ${result.insertedId}`);
-        }
-        catch (e) {
-            console.error('Products is not added', e)
-            res.status(500, `Product was not inserted ${e}`);
-        }
+    try {
+        const newProduct = new Product(req.body);
+        const savedProduct = newProduct.save();
+        res.status(201).json(savedProduct);
+    }
+    catch (e) {
+        console.error('Products is not added', e)
+        res.status(400).json({ error: e.message });
     }
 })
 
 // GET complete list of products
 productRouter.get('/', async (req, res) => {
     try {
-        const db = getDB();
-        const products = await db.collection('products').find().toArray();
-        // console.log(products);
-        res.send(products)
+        const products = await Product.find();
+        res.json(products)
     }
     catch (e) {
         console.error(e.message);
+        res.status(500).json({ error: `Failed to fetch products ${e}` });
     }
+
+})
+
+productRouter.get('/:id', async (req, res) => {
+    try {
+
+        const product = await Product.findById(req.params.id);
+        if (!product) {
+            console.error('Product not found');
+            return res.status(404).json({ error: 'Product not found' });
+        }
+        res.status(200).json(product);
+    }
+    catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Server error' });
+    }
+})
+
+productRouter.put('/:id', async (req, res) => {
 
 })
 

@@ -14,9 +14,9 @@ const orderSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId, ref: "OrderState",
         required: true
     },
-    username: Text,
-    email: Text,
-    phone: Text,
+    username: String,
+    email: String,
+    phone: String,
     products: {
         product: {
             type: mongoose.Schema.Types.ObjectId, ref: "Product",

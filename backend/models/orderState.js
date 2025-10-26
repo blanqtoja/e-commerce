@@ -9,7 +9,7 @@ import mongoose from "mongoose";
 
 const orderStateSchema = new mongoose.Schema({
     name: {
-        type: Text,
+        type: String,
         enum: ['NOT_APPROVED', 'APPROVED', 'CANCELED', 'COMPLETED'],
         required: true
     }

@@ -5,7 +5,7 @@ import cors from 'cors';
 import categoryRoutes from "./routers/categoryRoutes.js";
 import productRoutes from "./routers/productRoutes.js";
 
-import { connectDB, client } from './db.js'
+import { connectDB } from './db.js'
 
 dotenv.config();
 
