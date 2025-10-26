@@ -16,8 +16,8 @@ const productSchema = new mongoose.Schema({
         maxlength: 100
     },
     description: Text,
-    price: Number,
-    weight: Number,
+    price: Double,
+    weight: Double,
     category: mongoose.Schema.Types.ObjectId, ref: "Category"
 })
 
