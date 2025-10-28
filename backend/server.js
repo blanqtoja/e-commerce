@@ -20,7 +20,7 @@ app.use(cors());
 
 app.use(express.json());
 
-// app.use('/', categoryRoutes);
+app.use('/categories', categoryRoutes);
 
 app.use('/products', productRoutes);
 
