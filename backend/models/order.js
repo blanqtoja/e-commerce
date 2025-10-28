@@ -12,7 +12,7 @@ const orderSchema = new mongoose.Schema({
     ack_date: Date,
     state: {
         type: mongoose.Schema.Types.ObjectId, ref: "OrderState",
-        required: true
+        // required: true
     },
     username: String,
     email: String,
@@ -21,7 +21,7 @@ const orderSchema = new mongoose.Schema({
         product: {
             type: mongoose.Schema.Types.ObjectId, ref: "Product",
 
-            required: true
+            // required: true
         },
         amount: {
             type: mongoose.Schema.Types.Int32,

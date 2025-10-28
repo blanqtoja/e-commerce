@@ -4,6 +4,7 @@ import cors from 'cors';
 
 import categoryRoutes from "./routers/categoryRoutes.js";
 import productRoutes from "./routers/productRoutes.js";
+import orderRoutes from "./routers/orderRoutes.js";
 
 import { connectDB, closeDB } from './db.js'
 
@@ -23,6 +24,7 @@ app.use(express.json());
 app.use('/categories', categoryRoutes);
 
 app.use('/products', productRoutes);
+app.use('/orders', orderRoutes);
 
 
 // Server conneting
