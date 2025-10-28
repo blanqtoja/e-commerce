@@ -16,3 +16,7 @@ export async function connectDB() {
         process.exit(1);
     }
 }
+
+export async function closeDB() {
+    await mongoose.connection.close();
+}

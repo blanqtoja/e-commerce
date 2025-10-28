@@ -5,7 +5,7 @@ import cors from 'cors';
 import categoryRoutes from "./routers/categoryRoutes.js";
 import productRoutes from "./routers/productRoutes.js";
 
-import { connectDB } from './db.js'
+import { connectDB, closeDB } from './db.js'
 
 dotenv.config();
 
@@ -20,7 +20,7 @@ app.use(cors());
 
 app.use(express.json());
 
-app.use('/', categoryRoutes);
+// app.use('/', categoryRoutes);
 
 app.use('/products', productRoutes);
 
@@ -33,7 +33,6 @@ app.listen(PORT, () => {
 
 // Closing connection to DB
 process.on('SIGINT', async () => {
-    await client.close();
-    console.log('Connection to DB closed');
+    closeDB();
     process.exit(0);
 })

@@ -16,4 +16,5 @@ const orderStateSchema = new mongoose.Schema({
 
 })
 
-export default mongoose.model(OrderState, orderStateSchema)
+// export model with string name
+export default mongoose.model('OrderState', orderStateSchema)
