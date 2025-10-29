@@ -1,14 +1,14 @@
 //Stan Zamówienia: pobranie kompletnej listy
 
 import express from 'express'
-import OrderState from '../models/orderState'
+import OrderStatus from '../models/orderStatus'
 
-const orderStateRouter = express.Router();
+const orderStatusRouter = express.Router();
 
 // GET app_url/status - zwraca wszystkie możliwe stany zamówienia
-orderStateRouter.get('/', async (req, res) => {
+orderStatusRouter.get('/', async (req, res) => {
     try {
-        const states = await OrderState.find();
+        const states = await OrderStatus.find();
         res.status(200).json(states);
     }
     catch (e) {

@@ -11,7 +11,7 @@ import mongoose from "mongoose";
 const orderSchema = new mongoose.Schema({
     ack_date: Date,
     state: {
-        type: mongoose.Schema.Types.ObjectId, ref: "OrderState",
+        type: mongoose.Schema.Types.ObjectId, ref: "OrderStatus",
         // required: true
     },
     username: String,

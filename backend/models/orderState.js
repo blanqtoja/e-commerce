@@ -7,7 +7,7 @@
 
 import mongoose from "mongoose";
 
-const orderStateSchema = new mongoose.Schema({
+const orderStatusSchema = new mongoose.Schema({
     name: {
         type: String,
         enum: ['NOT_APPROVED', 'APPROVED', 'CANCELED', 'COMPLETED'],
@@ -17,4 +17,4 @@ const orderStateSchema = new mongoose.Schema({
 })
 
 // export model with string name
-export default mongoose.model('OrderState', orderStateSchema)
+export default mongoose.model('OrderStatus', orderStatusSchema)
