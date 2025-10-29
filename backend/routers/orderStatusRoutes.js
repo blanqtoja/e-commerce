@@ -1,7 +1,7 @@
 //Stan Zamówienia: pobranie kompletnej listy
 
 import express from 'express'
-import OrderStatus from '../models/orderStatus'
+import OrderStatus from '../models/orderStatus.js'
 
 const orderStatusRouter = express.Router();
 
@@ -16,3 +16,5 @@ orderStatusRouter.get('/', async (req, res) => {
         res.status(500).json({ error: `Failed to fetch states ${e}` })
     }
 })
+
+export default orderStatusRouter;

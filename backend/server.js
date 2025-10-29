@@ -5,8 +5,10 @@ import cors from 'cors';
 import categoryRoutes from "./routers/categoryRoutes.js";
 import productRoutes from "./routers/productRoutes.js";
 import orderRoutes from "./routers/orderRoutes.js";
+import orderStatusRoutes from "./routers/orderStatusRoutes.js";
 
 import { connectDB, closeDB } from './db.js'
+import orderState from "./models/orderStatus.js";
 
 dotenv.config();
 
@@ -22,10 +24,9 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/categories', categoryRoutes);
-
 app.use('/products', productRoutes);
 app.use('/orders', orderRoutes);
-
+app.use('/status', orderStatusRoutes);
 
 // Server conneting
 app.listen(PORT, () => {
