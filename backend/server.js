@@ -8,7 +8,6 @@ import orderRoutes from "./routers/orderRoutes.js";
 import orderStatusRoutes from "./routers/orderStatusRoutes.js";
 
 import { connectDB, closeDB } from './db.js'
-import orderState from "./models/orderStatus.js";
 
 dotenv.config();
 

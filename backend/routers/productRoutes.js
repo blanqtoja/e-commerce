@@ -84,7 +84,10 @@ productRouter.put('/id/:id', async (req, res) => {
         const updatedProduct = await Product.findByIdAndUpdate(
             req.params.id,
             req.body,
-            { new: true }
+            {
+                new: true,
+                runValidators: true
+            }
         );
 
         if (!updatedProduct) {
@@ -95,6 +98,13 @@ productRouter.put('/id/:id', async (req, res) => {
     }
     catch (e) {
         console.error(e.message);
+
+        if (e.name === 'ValidationError') {
+            return res.status(StatusCodes.BAD_REQUEST).json({
+                error: ReasonPhrases.BAD_REQUEST,
+                message: e.message
+            });
+        }
 
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
             error: ReasonPhrases.INTERNAL_SERVER_ERROR,

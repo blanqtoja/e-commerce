@@ -13,12 +13,33 @@ const productSchema = new mongoose.Schema({
     {
         type: String,
         required: true,
-        minlength: 2,
-        maxlength: 100
+        minlength: 1
     },
-    description: String,
-    price: Number,
-    weight: Number,
+    description: {
+        type: String,
+        required: true,
+        minlength: 1
+    },
+    price: {
+        type: Number,
+        required: true,
+        validate: {
+            validator: function (v) {
+                return v > 0;
+            },
+            message: 'Price has to be positive number'
+        }
+    },
+    weight: {
+        type: Number,
+        required: true,
+        validate: {
+            validator: function (v) {
+                return v > 0;
+            },
+            message: 'Price has to be positive number'
+        }
+    },
     category: String
     // category: { type: Schema.Types.ObjectId, ref: 'Category', ref: "Category" } // uncomment later
 })
