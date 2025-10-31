@@ -2,6 +2,12 @@
 
 import express from 'express'
 import OrderStatus from '../models/orderStatus.js'
+import {
+    ReasonPhrases,
+    StatusCodes,
+    getReasonPhrase,
+    getStatusCode,
+} from 'http-status-codes';
 
 const orderStatusRouter = express.Router();
 
@@ -9,11 +15,21 @@ const orderStatusRouter = express.Router();
 orderStatusRouter.get('/', async (req, res) => {
     try {
         const states = await OrderStatus.find();
-        res.status(200).json(states);
+        if (states.length > 0) {
+            return res.status(StatusCodes.OK).json(states);
+        }
+        else {
+            return res.status(StatusCodes.NO_CONTENT).json([]);
+        }
+
     }
     catch (e) {
-        console.error(e.message)
-        res.status(500).json({ error: `Failed to fetch states ${e}` })
+        console.error(e.message);
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 })
 

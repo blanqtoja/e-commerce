@@ -6,6 +6,12 @@
 
 import express from 'express';
 import Product from '../models/product.js';
+import {
+    ReasonPhrases,
+    StatusCodes,
+    getReasonPhrase,
+    getStatusCode,
+} from 'http-status-codes';
 
 const productRouter = express.Router();
 
@@ -13,12 +19,23 @@ const productRouter = express.Router();
 productRouter.post('/', async (req, res) => {
     try {
         const newProduct = new Product(req.body);
-        const savedProduct = newProduct.save();
-        res.status(201).json(savedProduct);
+        const savedProduct = await newProduct.save();
+        return res.status(StatusCodes.CREATED).json(savedProduct);
     }
     catch (e) {
-        console.error('Products is not added', e)
-        res.status(400).json({ error: e.message });
+        console.error(e.message);
+
+        if (e.name === 'ValidationError') {
+            return res.status(StatusCodes.BAD_REQUEST).json({
+                error: ReasonPhrases.BAD_REQUEST,
+                message: e.message
+            });
+        }
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 })
 
@@ -26,11 +43,18 @@ productRouter.post('/', async (req, res) => {
 productRouter.get('/', async (req, res) => {
     try {
         const products = await Product.find();
-        res.json(products)
+        if (products.length > 0) {
+            return res.status(StatusCodes.OK).json(products);
+        }
+        return res.status(StatusCodes.NO_CONTENT).json([]);
     }
     catch (e) {
         console.error(e.message);
-        res.status(500).json({ error: `Failed to fetch products ${e}` });
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 
 })
@@ -40,14 +64,17 @@ productRouter.get('/id/:id', async (req, res) => {
 
         const product = await Product.findById(req.params.id);
         if (!product) {
-            console.error('Product not found');
-            return res.status(404).json({ error: 'Product not found' });
+            return res.status(StatusCodes.NOT_FOUND).json({ error: 'Product not found' });
         }
-        res.status(200).json(product);
+        return res.status(StatusCodes.OK).json(product);
     }
     catch (e) {
-        console.error(e);
-        res.status(500).json({ error: 'Server error' });
+        console.error(e.message);
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 })
 
@@ -61,14 +88,18 @@ productRouter.put('/id/:id', async (req, res) => {
         );
 
         if (!updatedProduct) {
-            return res.status(404);
+            return res.status(StatusCodes.NOT_FOUND).json({ error: 'Product not found' });
         }
 
-        res.status(200).json(updatedProduct);
+        return res.status(StatusCodes.OK).json(updatedProduct);
     }
     catch (e) {
-        console.error('Products is not updated', e)
-        res.status(400).json({ error: e.message });
+        console.error(e.message);
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 })
 

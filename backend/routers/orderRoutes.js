@@ -6,6 +6,12 @@
 
 import express from 'express'
 import Order from '../models/order.js'
+import {
+    ReasonPhrases,
+    StatusCodes,
+    getReasonPhrase,
+    getStatusCode,
+} from 'http-status-codes';
 
 const orderRouter = express.Router();
 
@@ -13,24 +19,42 @@ const orderRouter = express.Router();
 orderRouter.get('/', async (req, res) => {
     try {
         const orders = await Order.find();
-        res.status(200).json(orders);
+
+        if (orders.length > 0) {
+            return res.status(StatusCodes.OK).json(orders);
+        }
+        return res.status(StatusCodes.NO_CONTENT).json([]);
     }
     catch (e) {
-        console.error(e.message)
-        res.status(500).json({ error: `Failed to fetch orders ${e}` })
+        console.error(e.message);
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 })
 
 // POST - insert order
 orderRouter.post('/', async (req, res) => {
     try {
-        const newOrder = await Order.create(req.body);
-        res.status(201).json(newOrder);
-
+        const newOrder = new Order(req.body);
+        const savedOrder = await newOrder.save();
+        return res.status(StatusCodes.CREATED).json(savedOrder);
     }
     catch (e) {
-        console.error('Order is not added', e)
-        res.status(400).json({ error: e.message });
+        console.error(e.message);
+
+        if (e.name === 'ValidationError') {
+            return res.status(StatusCodes.BAD_REQUEST).json({
+                error: ReasonPhrases.BAD_REQUEST,
+                message: e.message
+            });
+        }
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 })
 
@@ -41,7 +65,7 @@ orderRouter.patch('/id/:id', async (req, res) => {
 
         const order = Order.findById(req.params.id);
         if (!order) {
-            return res.status(404).json({ error: 'Order not found' });
+            return res.status(StatusCodes.NOT_FOUND).json({ error: 'Order not found' });
         }
 
         const updates = req.body;
@@ -51,25 +75,38 @@ orderRouter.patch('/id/:id', async (req, res) => {
                 order[key] = updates[key];
             }
         }
-        await order.save();
-        res.json(user);
+        const updatedOrder = await order.save();
+        return res.status(StatusCodes.OK).json(updatedOrder);
     }
     catch (e) {
-        res.status(500).json({ error: e });
+        console.error(e.message);
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 
 })
 
-// GET /state/id - collects orders with a specific status
+// GET /status/id - collects orders with a specific status
 
-orderRouter.get('/state/id/:id', async (req, res) => {
+orderRouter.get('/status/id/:id', async (req, res) => {
     try {
-        const order = await Order.findById();
-        res.status(200).json(order);
+        const orders = await Order.find({ status: req.params.id });
+
+        if (orders.length > 0) {
+            return res.status(StatusCodes.OK).json(orders);
+        }
+        return res.status(StatusCodes.NO_CONTENT).json([]);
     }
     catch (e) {
-        console.error(e.message)
-        res.status(500).json({ error: `Failed to fetch orders ${e}` })
+        console.error(e.message);
+
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
+            message: e.message
+        })
     }
 })
 
