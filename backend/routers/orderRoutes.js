@@ -63,19 +63,12 @@ orderRouter.post('/', async (req, res) => {
 orderRouter.patch('/id/:id', async (req, res) => {
     try {
 
-        const order = Order.findById(req.params.id);
+        const order = await Order.findById(req.params.id);
         if (!order) {
             return res.status(StatusCodes.NOT_FOUND).json({ error: 'Order not found' });
         }
 
-        const updates = req.body;
-        for (let key in updates) {
-            // case when such a key does not exist
-            if (order[key] !== undefined) {
-                order[key] = updates[key];
-            }
-        }
-        const updatedOrder = await order.save();
+        const updatedOrder = await order.updateWithRules(req.body);
         return res.status(StatusCodes.OK).json(updatedOrder);
     }
     catch (e) {
