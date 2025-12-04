@@ -7,9 +7,11 @@
 // lista zamówionych towarów wraz z liczbą sztuk każdego towaru (liczby całkowite dodatnie). 
 // Należy dodać odpowiednie tabele w bazie danych.
 import mongoose from "mongoose";
-import { isEmail, isMobilePhone, } from 'validator';
-
+// import { isEmail, isMobilePhone, } from 'validator';
+import pkg from 'validator';
 import Product from './product.js'
+
+const { isEmail, isMobilePhone, } = pkg;
 
 const orderSchema = new mongoose.Schema({
     ack_date: Date,

@@ -12,8 +12,7 @@ import { connectDB, closeDB } from './db.js'
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
-
+const PORT = process.env.PORT
 // connet to DB before start the server
 await connectDB();
 
@@ -28,7 +27,7 @@ app.use('/orders', orderRoutes);
 app.use('/status', orderStatusRoutes);
 
 // Server conneting
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log(`Serwer on port: ${PORT}`);
 });
 
