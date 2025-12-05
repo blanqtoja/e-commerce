@@ -2,18 +2,14 @@ FROM node:24-slim
 
 WORKDIR /app
 
-# instalujemy nodemon globalnie
 RUN npm install -g nodemon
 
-# kopiujemy package.json, żeby cache działał
 COPY package*.json ./
 
 RUN npm install
 
-# a dopiero na końcu źródła
 COPY . .
 
 EXPOSE 3000
 
-# uruchamiamy nodemon zamiast node
 CMD ["nodemon", "server.js"]

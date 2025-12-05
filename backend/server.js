@@ -8,6 +8,7 @@ import orderRoutes from "./routers/orderRoutes.js";
 import orderStatusRoutes from "./routers/orderStatusRoutes.js";
 
 import { connectDB, closeDB } from './db.js'
+import geminiRouter from "./routers/geminiRoutes.js";
 
 dotenv.config();
 
@@ -25,6 +26,7 @@ app.use('/categories', categoryRoutes);
 app.use('/products', productRoutes);
 app.use('/orders', orderRoutes);
 app.use('/status', orderStatusRoutes);
+app.use('/gemini', geminiRouter)
 
 // Server conneting
 app.listen(PORT, "0.0.0.0", () => {
