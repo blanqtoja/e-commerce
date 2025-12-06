@@ -13,6 +13,8 @@ import {
     getStatusCode,
 } from 'http-status-codes';
 
+// TODO: rozbić na ocntroller, service
+
 const orderRouter = express.Router();
 
 // GET - returns list of all orders

@@ -1,9 +1,11 @@
-import { getBalanceController } from '../controllers/geminiControllers.js';
+import { postGenerate } from '../controllers/geminiControllers.js';
 import { Router } from 'express';
 
 const geminiRouter = Router();
 
-// get balance
-geminiRouter.get('/balance', getBalanceController)
+// TODO: dodac index.js, poprawi strukture routow 
+
+// post prompt
+geminiRouter.post('/generate', postGenerate)
 
 export default geminiRouter;

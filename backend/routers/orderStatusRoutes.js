@@ -11,6 +11,8 @@ import {
 
 const orderStatusRouter = express.Router();
 
+// TODO: rozbić na ocntroller, service
+
 // GET app_url/status - zwraca wszystkie możliwe stany zamówienia
 orderStatusRouter.get('/', async (req, res) => {
     try {
