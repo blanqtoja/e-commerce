@@ -1,4 +1,4 @@
-import { postGenerate } from '../controllers/geminiControllers.js';
+import { postGenerate } from '../controllers/geminiController.js';
 import { Router } from 'express';
 
 const geminiRouter = Router();

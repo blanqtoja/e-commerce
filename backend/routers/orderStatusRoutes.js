@@ -1,13 +1,13 @@
 //Stan Zamówienia: pobranie kompletnej listy
 
 import express from 'express'
-import OrderStatus from '../models/orderStatus.js'
 import {
     ReasonPhrases,
     StatusCodes,
     getReasonPhrase,
     getStatusCode,
 } from 'http-status-codes';
+import { getAllStatuses } from '../controllers/oderController.js';
 
 const orderStatusRouter = express.Router();
 
@@ -16,7 +16,7 @@ const orderStatusRouter = express.Router();
 // GET app_url/status - zwraca wszystkie możliwe stany zamówienia
 orderStatusRouter.get('/', async (req, res) => {
     try {
-        const states = await OrderStatus.find();
+        const states = await getAllStatuses();
         if (states.length > 0) {
             return res.status(StatusCodes.OK).json(states);
         }
