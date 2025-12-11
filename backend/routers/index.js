@@ -1,0 +1,13 @@
+import categoryRouter from "./categoryRoutes.js";
+import productRouter from "./productRoutes.js";
+import orderRouter from "./orderRoutes.js";
+import orderStatusRouter from "./orderStatusRoutes.js";
+import geminiRouter from "./geminiRoutes.js";
+
+export default function registerRoutes(app) {
+    app.use('/categories', categoryRouter);
+    app.use('/products', productRouter);
+    app.use('/orders', orderRouter);
+    app.use('/status', orderStatusRouter);
+    app.use('/gemini', geminiRouter);
+}

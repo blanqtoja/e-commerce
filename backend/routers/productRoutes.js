@@ -9,8 +9,6 @@ import { getAllProducts, getProduct, insertProduct, updateProduct } from '../con
 
 const productRouter = express.Router();
 
-// TODO: rozbić na ocntroller, service
-
 // Insert product do db
 productRouter.post('/', insertProduct);
 

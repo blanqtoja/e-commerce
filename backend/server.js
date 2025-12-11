@@ -2,14 +2,10 @@ import express from "express";
 import dotenv from 'dotenv';
 import cors from 'cors';
 
-import categoryRoutes from "./routers/categoryRoutes.js";
-import productRoutes from "./routers/productRoutes.js";
-import orderRoutes from "./routers/orderRoutes.js";
-import orderStatusRoutes from "./routers/orderStatusRoutes.js";
-
 import { connectDB, closeDB } from './db.js'
 import geminiRouter from "./routers/geminiRoutes.js";
 import { errorHandler } from "./utils/errorHandler.js";
+import registerRoutes from "./routers/index.js";
 
 dotenv.config();
 
@@ -23,11 +19,7 @@ app.use(cors());
 
 app.use(express.json());
 
-app.use('/categories', categoryRoutes);
-app.use('/products', productRoutes);
-app.use('/orders', orderRoutes);
-app.use('/status', orderStatusRoutes);
-app.use('/gemini', geminiRouter)
+registerRoutes(app);
 
 app.use(errorHandler);
 
