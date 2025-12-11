@@ -9,6 +9,7 @@ import orderStatusRoutes from "./routers/orderStatusRoutes.js";
 
 import { connectDB, closeDB } from './db.js'
 import geminiRouter from "./routers/geminiRoutes.js";
+import { errorHandler } from "./utils/errorHandler.js";
 
 dotenv.config();
 
@@ -27,6 +28,8 @@ app.use('/products', productRoutes);
 app.use('/orders', orderRoutes);
 app.use('/status', orderStatusRoutes);
 app.use('/gemini', geminiRouter)
+
+app.use(errorHandler);
 
 // Server conneting
 app.listen(PORT, "0.0.0.0", () => {

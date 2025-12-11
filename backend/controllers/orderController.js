@@ -3,7 +3,6 @@ import {
     listOrders,
     listOrdersByStatus,
     updateOrderById,
-    NotFoundError
 } from '../services/orderService.js';
 import {
     ReasonPhrases,
@@ -11,17 +10,20 @@ import {
     getReasonPhrase,
     getStatusCode,
 } from 'http-status-codes';
+import { NoContentError, ValidationError } from '../utils/errors.js';
+// import { NotFoundError } from '../utils/errors.js';
 
 export async function getAllOrders(req, res) {
     try {
         const orders = await listOrders();
 
-        if (orders.length > 0) {
-            return res.status(StatusCodes.OK).json(orders);
-        }
-        return res.status(StatusCodes.NO_CONTENT).json([]);
+        return res.status(StatusCodes.OK).json(orders);
     }
     catch (e) {
+        if(e instanceof NoContentError){
+            return res.status(StatusCodes.NO_CONTENT).json([]);
+        }
+
         console.error(e.message);
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
             error: ReasonPhrases.INTERNAL_SERVER_ERROR,
@@ -38,7 +40,7 @@ export async function insertOrder(req, res) {
     catch (e) {
         console.error(e.message);
 
-        if (e.name === 'ValidationError') {
+        if (e instanceof ValidationError) {
             return res.status(StatusCodes.BAD_REQUEST).json({
                 error: ReasonPhrases.BAD_REQUEST,
                 message: e.message
@@ -75,13 +77,15 @@ export async function updateOrder(req, res) {
 export async function getOrdersByStatus(req, res) {
     try {
         const orders = await listOrdersByStatus(req.params.id);
-
-        if (orders.length > 0) {
-            return res.status(StatusCodes.OK).json(orders);
-        }
-        return res.status(StatusCodes.NO_CONTENT).json([]);
+        return res.status(StatusCodes.OK).json(orders);
     }
     catch (e) {
+
+        if(e instanceof NoContentError) {
+            console.log(e.message);
+            return res.status(StatusCodes.NO_CONTENT).json([]);
+        }
+        
         console.error(e.message);
 
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({

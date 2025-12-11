@@ -1,14 +1,14 @@
+import order from '../models/order.js';
 import Order from '../models/order.js';
-
-export class NotFoundError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'NotFoundError';
-  }
-}
+import { NotFoundError } from '../utils/errors.js';
 
 export async function listOrders() {
-  return Order.find();
+    const orders = Order.find();
+    if (orders.length == 0) {
+        throw NoContentError('No orders');
+    }
+    return orders;
+  return 
 }
 
 export async function createOrder(payload) {
@@ -25,5 +25,9 @@ export async function updateOrderById(orderId, updates) {
 }
 
 export async function listOrdersByStatus(statusId) {
-  return Order.find({ status: statusId });
+    const orders =  Order.find({ status: statusId })
+    if (orders.length == 0) {
+        throw NoContentError('No matching orders');
+    }
+    return orders;
 }
