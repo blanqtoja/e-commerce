@@ -24,10 +24,10 @@ export class EmptyResponse extends Error {
   }
 }
 
-// export class UpdateError extends Error {
-//   constructor(message) {
-//     super(message);
-//     this.name = 'UpdateError';
-//     this.statusCode = StatusCodes.;
-//   }
-// }
+export class UnauthorizedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'UnauthorizedError';
+    this.statusCode = StatusCodes.UNAUTHORIZED;
+  }
+}

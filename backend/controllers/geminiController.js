@@ -22,6 +22,7 @@ export const postGenerate = asyncHandler(async (req, res) =>{
 
     const { name, description, price, weight, category } = product;
 
+    // todo: zmienic prompt na bardizej precyzyjny, ma zwracac caly dokumnet html, a nie tylko opis
     const prompt = `Generate only description about this product. Base on these informations:
                     name: ${name}; description: ${description}; price: ${price}; weight: ${weight}; category: ${category};
                     You have to use HTML tags with SEO requirements`;

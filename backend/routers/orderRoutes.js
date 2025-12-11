@@ -6,14 +6,15 @@
 
 import express from 'express'
 import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder } from '../controllers/orderController.js';
+import { authenticate } from '../middleware/auth.js';
 
 const orderRouter = express.Router();
 
 // GET - returns list of all orders
-orderRouter.get('/', getAllOrders);
+orderRouter.get('/', authenticate, getAllOrders);
 
 // POST - insert order
-orderRouter.post('/', insertOrder);
+orderRouter.post('/', authenticate, insertOrder);
 
 // PATCH app_url/orders/id - zmiana stanu zamówienia o podanym identyfikatorze, dane w formacie JSON PATCH. Dopuszczalne są inne warianty, np. PUT app_url/orders/id z nowym stanem i pozostałymi parametrami zamówienia w ciele żądania.
 orderRouter.patch('/id/:id', updateOrder);
