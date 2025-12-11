@@ -5,7 +5,7 @@
 //       zmiana elementu (dowolna właściwość poza identyfikatorem)
 
 import express from 'express';
-import { getAllProducts, getProductById, insertProduct, updateProduct } from '../controllers/productController.js';
+import { getAllProducts, getProduct, insertProduct, updateProduct } from '../controllers/productController.js';
 
 const productRouter = express.Router();
 
@@ -18,7 +18,7 @@ productRouter.post('/', insertProduct);
 productRouter.get('/', getAllProducts);
 
 // GET product by ID
-productRouter.get('/id/:id', getProductById);
+productRouter.get('/id/:id', getProduct);
 
 // PUT update product by id
 productRouter.put('/id/:id', updateProduct);

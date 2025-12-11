@@ -1,28 +1,10 @@
-import Category from '../models/category.js';
 import {
-    ReasonPhrases,
     StatusCodes,
-    getReasonPhrase,
-    getStatusCode,
 } from 'http-status-codes';
 import { listCategories } from '../services/categoryService.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
-export async function getAllCategories(req, res) {
-    try {
-        const categories = await listCategories();
-
-        if (categories > 0) {
-            return res.status(StatusCodes.OK).json(categories);
-        }
-        else {
-            return res.status(StatusCodes.NO_CONTENT).json([]);
-        }
-    }
-    catch (e) {
-        console.error(e.message);
-        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-            error: ReasonPhrases.INTERNAL_SERVER_ERROR,
-            message: e.message
-        })
-    }
-}
+export const getAllCategories = asyncHandler(async (req, res) => {
+    const categories = await listCategories();
+    res.status(StatusCodes.OK).json(categories);
+})

@@ -1,7 +1,12 @@
 import Product from "../models/product.js";
+import { NoContentError, NotFoundError } from "../utils/errors.js";
 
 export async function listProducts() {
-    return Product.find();
+    const products = Product.find();
+    if (products.length == 0) {
+        throw NoContentError('No products');
+    }
+    return products;
 }
 
 export async function createProduct(payload) {
@@ -10,10 +15,14 @@ export async function createProduct(payload) {
 }
 
 export async function getProductById(productId) {
-    return Product.findById(productId);
+    const product = Product.findById(productId);
+    if(!product){
+        throw new NotFoundError(`Product ${productId} not found`);
+    }
+    return product;
 }
 
-export async function updateProduct(productId, payload) {
+export async function updateProductById(productId, payload) {
     const updatedProduct = await Product.findByIdAndUpdate(
         productId,
         payload,
@@ -22,5 +31,11 @@ export async function updateProduct(productId, payload) {
             runValidators: true
         }
     );
+    
+    if (!updatedProduct) {
+        throw new NotFoundError(`Product ${productId} not found`);
+
+    }
+
     return updatedProduct;
 }

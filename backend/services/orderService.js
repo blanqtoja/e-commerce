@@ -1,4 +1,3 @@
-import order from '../models/order.js';
 import Order from '../models/order.js';
 import { NotFoundError } from '../utils/errors.js';
 

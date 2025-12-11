@@ -89,14 +89,14 @@ orderSchema.methods.updateWithRules = function (updates) {
     return this.save();
 };
 
-// before save chceck if all products exist in DB
+// before save check if all products exist in DB
 orderSchema.pre('save', async function (next) {
-    for (let item in this.products) {
+    for (let item of this.products) {
         const exists = await Product.exists({ _id: item.product })
         if (!exists) {
-            const err = new Error(`Product with ${item.product} does not exist`);
+            const err = new Error(`Product with id ${item.product} does not exist`);
             err.name = 'ValidationError';
-            return new (err);
+            return next(err);
         }
     }
     next();

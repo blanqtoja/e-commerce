@@ -8,14 +8,6 @@ export class NotFoundError extends Error {
   }
 }
 
-export class ValidationError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'ValidationError';
-    this.statusCode = StatusCodes.BAD_REQUEST;
-  }
-}
-
 export class NoContentError extends Error {
   constructor(message) {
     super(message);
@@ -23,3 +15,19 @@ export class NoContentError extends Error {
     this.statusCode = StatusCodes.NO_CONTENT;
   }
 }
+
+export class EmptyResponse extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'EmptyResponse';
+    this.statusCode = StatusCodes.NO_CONTENT;
+  }
+}
+
+// export class UpdateError extends Error {
+//   constructor(message) {
+//     super(message);
+//     this.name = 'UpdateError';
+//     this.statusCode = StatusCodes.;
+//   }
+// }
