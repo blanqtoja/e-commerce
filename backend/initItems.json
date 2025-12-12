@@ -1,0 +1,29 @@
+{
+  "users": [
+    {
+      "email": "admin@shop.com",
+      "password": "Admin123",
+      "username": "admin",
+      "role": "ADMIN"
+    }
+  ],
+  "categories": [
+    {
+      "name": "Electronics",
+      "description": "Electronic devices"
+    }
+  ],
+  "products": [
+    {
+      "name": "Laptop",
+      "price": 1200,
+      "category": "Electronics",
+      "stock": 10
+    }
+  ],
+  "orderStatuses": [
+    {"name": "PENDING"},
+    {"name": "COMPLETED"}
+  ],
+  "orders": []
+}
