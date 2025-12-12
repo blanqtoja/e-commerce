@@ -1,5 +1,5 @@
 import { StatusCodes } from "http-status-codes";
-import { verifyToken } from "../utils/jwt";
+import { verifyToken } from "../utils/jwt.js";
 
 export function authenticate(req, res, next) {
     try {
@@ -29,4 +29,21 @@ export function authenticate(req, res, next) {
             error: 'Invalid token' 
         });
     }
-}
+};
+
+export function requireRole(...roles) {
+    return (req, res, next) => {
+        if (!req.user) {
+            return res.status(StatusCodes.UNAUTHORIZED).json({ error: 'Unauthorized' });
+        }
+
+        if (!roles.includes(req.user.role)) {
+            return res.status(StatusCodes.FORBIDDEN).json({ error: 'Insufficient permissions' });
+        }
+
+        next();
+    };
+};
+
+export const requireAdmin = requireRole('ADMIN');
+export const requireClient = requireRole('CLIENT');
