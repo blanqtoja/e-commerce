@@ -6,6 +6,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateToken } from "../utils/jwt.js";
 import { NotFoundError } from "../utils/errors.js";
 import User from "../models/user.js";
+import { listAdmins, listClients, listUsers } from "../services/authService.js";
 
 export const register = asyncHandler(async(req, res) => {
 
@@ -103,4 +104,9 @@ export const getAdmins = asyncHandler( async(req, res)=>{
 export const getUsers = asyncHandler( async(req, res)=>{
     const users = await listUsers();
     res.status(StatusCodes.OK).json(users);
+})
+
+export const getClients = asyncHandler( async(req, res)=>{
+    const clients = await listClients();
+    res.status(StatusCodes.OK).json(clients);
 })
