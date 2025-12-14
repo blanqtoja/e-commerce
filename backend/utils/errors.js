@@ -31,3 +31,12 @@ export class UnauthorizedError extends Error {
     this.statusCode = StatusCodes.UNAUTHORIZED;
   }
 }
+
+
+export class ItemAlreadyExist extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'ItemAlreadyExist';
+    this.statusCode = StatusCodes.CONFLICT;
+  }
+}

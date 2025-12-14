@@ -3,9 +3,37 @@ import User from "../models/user.js";
 import Category from "../models/category.js";
 import Order from "../models/order.js";
 import Product from "../models/product.js";
-import product from "../models/product.js";
+import {ItemAlreadyExist} from "../utils/errors.js";
+
+export async function initProducts(data) {
+    const existingProducts = await Product.find();
+    if(!existingProducts) {
+        if(data.products?.length) {
+            for (const productData of data.products){
+                if(productData.category){
+                    // find category by name
+                    const category = await Category.findOne({name: productData.category});
+                    
+                    // if category was found, assign it to productData
+                    if(category) {
+                        productData.category = category;
+                    }
+                }
+
+                await Product.create(productData);
+            }
+        }
+    }
+    else {
+        throw new ItemAlreadyExist('Products already exist in DB, to import products, DB should not contain products');
+    }
+
+}
 
 export async function initItems(data) {
+    //POWINNO SIE INICJALIZOWAC TYLKO PRODUKTY, JESLI JEST PUSTA BAZA!!!
+    //jak jest cos w bazie, to zwroc blad
+    
     // counter 
     const results= {
         users: 0,
@@ -92,11 +120,14 @@ export async function initItems(data) {
     return results;
 }
 
-
 export async function clearAllData(){
     await User.deleteMany({});
     await Category.deleteMany({});
     await Product.deleteMany({});
     await OrderStatus.deleteMany({});
     await Order.deleteMany({});
+}
+
+export async function clearProducts(){
+    await Product.deleteMany({});
 }
