@@ -1,20 +1,24 @@
 import { StatusCodes } from "http-status-codes";
 import { asyncHandler } from "../utils/asyncHandler.js";
-
-export const initItems = asyncHandler( async(req, res)=>{
-    // user send json file
-    // user: [
-    //     {
-    //         username.
-    //         email,
-    //         password,
-    //         role
-    //     },
-    // ]
-
+import { initItems, initProducts } from "../services/initItemsService.js";
+ 
+export const initProducts = asyncHandler( async(req, res)=>{
     data = req.body
 
-    if (req.doby.clear === 'true'){
+    if (req.body.clear === 'true'){
+        await clearDataBase();
+    }
+
+    const result = await initProducts(data);
+
+    res.status(StatusCodes.CREATED).json({result});
+}); 
+
+
+export const initItems = asyncHandler( async(req, res)=>{
+    data = req.body
+
+    if (req.body.clear === 'true'){
         await clearDataBase();
     }
 

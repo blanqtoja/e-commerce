@@ -6,6 +6,8 @@ import Product from "../models/product.js";
 import {ItemAlreadyExist} from "../utils/errors.js";
 
 export async function initProducts(data) {
+    
+    const result = []
     const existingProducts = await Product.find();
     if(!existingProducts) {
         if(data.products?.length) {
@@ -20,13 +22,15 @@ export async function initProducts(data) {
                     }
                 }
 
-                await Product.create(productData);
+                result.push(await Product.create(productData));
             }
         }
     }
     else {
         throw new ItemAlreadyExist('Products already exist in DB, to import products, DB should not contain products');
     }
+
+    return result;
 
 }
 
