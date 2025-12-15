@@ -6,7 +6,7 @@
 
 import request from 'supertest';
 import app from '../server.js';
-import { closeDB } from '../db.js';
+import mongoose from 'mongoose';
 
 let clientToken;
 let adminToken;
@@ -154,5 +154,7 @@ describe('Gemini AI', () => {
 });
 
 afterAll(async () => {
-  await closeDB();
+  // Clean up database and close connection
+  await mongoose.connection.dropDatabase();
+  await mongoose.connection.close();
 });

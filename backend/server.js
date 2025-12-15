@@ -12,30 +12,41 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT
-// connet to DB before start the server
-await connectDB();
 
-// CORS for dev
-app.use(cors());
+// Initialize app
+async function initializeApp() {
+    // Connect to DB before start the server
+    await connectDB();
+    
+    // CORS for dev
+    app.use(cors());
+    
+    app.use(express.json());
+    
+    registerRoutes(app);
+    
+    app.use(errorHandler);
+    
+    await ensureAdmin();
+}
 
-app.use(express.json());
-
-registerRoutes(app);
-
-app.use(errorHandler);
-
-ensureAdmin();
-
-// Server conneting
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Serwer on port: ${PORT}`);
-});
-
-
-// Closing connection to DB
-process.on('SIGINT', async () => {
-    closeDB();
-    process.exit(0);
-})
+// Only start server if not in test mode
+if (process.env.NODE_ENV !== 'test') {
+    await initializeApp();
+    
+    // Server connecting
+    app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Serwer on port: ${PORT}`);
+    });
+    
+    // Closing connection to DB
+    process.on('SIGINT', async () => {
+        closeDB();
+        process.exit(0);
+    });
+} else {
+    // In test mode, just initialize without starting server
+    await initializeApp();
+}
 
 export default app;
