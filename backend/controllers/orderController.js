@@ -32,13 +32,13 @@ export const getOrdersByStatus = asyncHandler( async(req, res) =>{
     return res.status(StatusCodes.OK).json(orders);
 });
 
-export const addOpinion = asyncHandler( async(req, res) =>{
+export const addOpinionToOrder = asyncHandler( async(req, res) =>{
 
     const result = await addOpinion(
         req.body.id, 
         req.body.text,
         req.body.stars
     );
-    
+
     return res.status(StatusCodes.CREATED).json(result);
 });

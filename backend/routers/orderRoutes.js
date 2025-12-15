@@ -5,7 +5,7 @@
 // GET app_url/orders/status/id - pobranie zamówień z określonym stanem
 
 import express from 'express'
-import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder } from '../controllers/orderController.js';
+import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder, addOpinionToOrder } from '../controllers/orderController.js';
 import { authenticate } from '../middleware/auth.js';
 
 const orderRouter = express.Router();
@@ -25,6 +25,6 @@ orderRouter.get('/status/id/:id', getOrdersByStatus);
 //todo:  Metoda POST app_url/orders/{id}/opinions powinna umożliwiać dodanie opinii do zamówienia o podanym identyfikatorze.
 //todo: zabezpiecz metodę przed nieautoryzowanym dostępem
 // POST app_url/orders/{id}/opinions 
-orderRouter.post('/{id}/opinions', authenticate, addOpinion);
+orderRouter.post('/{id}/opinions', authenticate, addOpinionToOrder);
 
 export default orderRouter;

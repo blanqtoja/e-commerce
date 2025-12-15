@@ -2,7 +2,7 @@ import { StatusCodes } from "http-status-codes";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { initItems, initProducts } from "../services/initItemsService.js";
  
-export const initProducts = asyncHandler( async(req, res)=>{
+export const initProductsFromJSON = asyncHandler( async(req, res)=>{
     data = req.body
 
     if (req.body.clear === 'true'){
@@ -15,7 +15,7 @@ export const initProducts = asyncHandler( async(req, res)=>{
 }); 
 
 
-export const initItems = asyncHandler( async(req, res)=>{
+export const initItemsFromJSON = asyncHandler( async(req, res)=>{
     data = req.body
 
     if (req.body.clear === 'true'){
