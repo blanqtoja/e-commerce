@@ -3,6 +3,7 @@ import {
     listOrders,
     listOrdersByStatus,
     updateOrderById,
+    addOpinion,
 } from '../services/orderService.js';
 import {
     StatusCodes,
@@ -29,4 +30,15 @@ export const updateOrder = asyncHandler(async (req, res) =>{
 export const getOrdersByStatus = asyncHandler( async(req, res) =>{
     const orders = await listOrdersByStatus(req.params.id);
     return res.status(StatusCodes.OK).json(orders);
+});
+
+export const addOpinion = asyncHandler( async(req, res) =>{
+
+    const result = await addOpinion(
+        req.body.id, 
+        req.body.text,
+        req.body.stars
+    );
+    
+    return res.status(StatusCodes.CREATED).json(result);
 });

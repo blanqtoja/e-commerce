@@ -40,3 +40,11 @@ export class ItemAlreadyExist extends Error {
     this.statusCode = StatusCodes.CONFLICT;
   }
 }
+
+export class OpinionError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'OpinionError';
+    this.statusCode = StatusCodes.BAD_REQUEST;
+  }
+}

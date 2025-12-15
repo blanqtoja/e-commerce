@@ -22,4 +22,9 @@ orderRouter.patch('/id/:id', updateOrder);
 // GET /status/id - collects orders with a specific status
 orderRouter.get('/status/id/:id', getOrdersByStatus);
 
+//todo:  Metoda POST app_url/orders/{id}/opinions powinna umożliwiać dodanie opinii do zamówienia o podanym identyfikatorze.
+//todo: zabezpiecz metodę przed nieautoryzowanym dostępem
+// POST app_url/orders/{id}/opinions 
+orderRouter.post('/{id}/opinions', authenticate, addOpinion);
+
 export default orderRouter;
