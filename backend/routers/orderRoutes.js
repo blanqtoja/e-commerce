@@ -25,6 +25,6 @@ orderRouter.get('/status/id/:id', getOrdersByStatus);
 //todo:  Metoda POST app_url/orders/{id}/opinions powinna umożliwiać dodanie opinii do zamówienia o podanym identyfikatorze.
 //todo: zabezpiecz metodę przed nieautoryzowanym dostępem
 // POST app_url/orders/{id}/opinions 
-orderRouter.post('/{id}/opinions', authenticate, addOpinionToOrder);
+orderRouter.post('/:id/opinions', authenticate, addOpinionToOrder);
 
 export default orderRouter;

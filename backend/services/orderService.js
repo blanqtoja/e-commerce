@@ -1,21 +1,24 @@
 import Order from '../models/order.js';
-import { NotFoundError } from '../utils/errors.js';
+import { NotFoundError, NoContentError, BadRequestError } from '../utils/errors.js';
 
 export async function listOrders() {
-    const orders = Order.find();
-    if (orders.length == 0) {
-        throw NoContentError('No orders');
-    }
-    return orders;
-  return 
+  const orders = await Order.find();
+  if (orders.length === 0) {
+    throw new NoContentError('No orders');
+  }
+  return orders;
 }
 
 export async function createOrder(payload) {
+  console.log(payload);
   const order = new Order(payload);
   return order.save();
 }
 
 export async function updateOrderById(orderId, updates) {
+  if (!updates || typeof updates !== 'object') {
+    throw new BadRequestError('Missing update payload');
+  }
   const order = await Order.findById(orderId);
   if (!order) {
     throw new NotFoundError(`Order ${orderId} not found`);
@@ -24,9 +27,9 @@ export async function updateOrderById(orderId, updates) {
 }
 
 export async function listOrdersByStatus(statusId) {
-  const orders =  Order.find({ status: statusId })
-  if (orders.length == 0) {
-      throw NoContentError('No matching orders');
+  const orders = await Order.find({ status: statusId });
+  if (orders.length === 0) {
+      throw new NoContentError('No matching orders');
   }
   return orders;
 }

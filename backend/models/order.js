@@ -90,6 +90,12 @@ const orderSchema = new mongoose.Schema({
 
 // business logic prohibits status updates cases
 orderSchema.methods.updateWithRules = async function (updates) {
+    if (!updates || typeof updates !== 'object') {
+        throw new Error('No updates provided');
+    }
+
+    console.log(`updateWithRules: ${JSON.stringify(updates)}`);
+
     const currentStatus = this.status;
     const newStatus = updates.status;
 

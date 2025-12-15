@@ -37,3 +37,5 @@ process.on('SIGINT', async () => {
     closeDB();
     process.exit(0);
 })
+
+export default app;

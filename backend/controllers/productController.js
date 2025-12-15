@@ -5,7 +5,7 @@ import {
     getReasonPhrase,
     getStatusCode,
 } from 'http-status-codes';
-import { createProduct, listProducts } from '../services/productService.js';
+import { createProduct, listProducts , getProductById, updateProductById} from '../services/productService.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const insertProduct = asyncHandler(async(req,res) => {

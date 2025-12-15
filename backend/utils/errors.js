@@ -48,3 +48,11 @@ export class OpinionError extends Error {
     this.statusCode = StatusCodes.BAD_REQUEST;
   }
 }
+
+export class BadRequestError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'BadRequestError';
+    this.statusCode = StatusCodes.BAD_REQUEST;
+  }
+}
