@@ -21,9 +21,5 @@
       "stock": 10
     }
   ],
-  "orderStatuses": [
-    {"name": "PENDING"},
-    {"name": "COMPLETED"}
-  ],
   "orders": []
 }
