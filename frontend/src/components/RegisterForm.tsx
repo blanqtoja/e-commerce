@@ -14,87 +14,125 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/hooks/useAuth"
 
 export default function RegisterDialogForm() {
-  // fields in form, without sumbit etc.
+  const { register } = useAuth();
+  
   const [registerFormState, setregisterFormState] = React.useState({
     username: "",
     email: "",
     password: "",
-    // zipCode: 0, // Przykład pola liczbowego
-    // termsAccepted: false, // Przykład pola boolean (checkbox)
-    // UWAGA: Nie dodajemy tu pól, które mają być ignorowane (np. przycisk 'submit')
   });
 
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [success, setSuccess] = React.useState<boolean>(false);
+  const [open, setOpen] = React.useState(false);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value} = e.target;
     
     setregisterFormState(prev => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: value
     }));
+
+    setError(null);
+    setSuccess(false);
+  };
+
+  const handleSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+    setSuccess(false);
+
+    try {
+      await register(
+        registerFormState.username,
+        registerFormState.email,
+        registerFormState.password
+      );
+      
+      setSuccess(true);
+      
+      // Zamknij dialog po udanej rejestracji
+      setTimeout(() => {
+        setOpen(false);
+        setregisterFormState({ username: "", email: "", password: "" });
+      }, 500);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Nie można zarejestrować');
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <Dialog>
-      <form>
+    <Dialog open={open} onOpenChange={setOpen}>
+      
         <DialogTrigger asChild>
-            <Button size="lg" className="w-40 h-16 md:w-40 md:h-16" variant="outline">Log in</Button>
+            <Button size="lg" className="w-40 h-16 md:w-40 md:h-16" variant="outline">Sign up</Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <div className="mb-6 p-4 rounded-lg">
-              <FormProgressTracker formData={registerFormState}/>
+          <form onSubmit={handleSubmit}>
+            <DialogHeader>
+              <div className="mb-6 p-4 rounded-lg">
+                <FormProgressTracker formData={registerFormState}/>
+              </div>
+              <DialogTitle>Sign up to shop</DialogTitle>
+              <DialogDescription>
+                We need some information about you
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4">
+              <div className="grid gap-3">
+                <Label htmlFor="username-1">Username</Label>
+                <Input id="username-1" name="username" required placeholder="yourUsername" type='text' onChange={handleChange} value={registerFormState.username} disabled={isLoading}/>
+              </div>
+              <div className="grid gap-3">
+                <Label htmlFor="email-1">Email</Label>
+                <Input id="email-1" name="email" required placeholder="example@example.com" type='email' onChange={handleChange} value={registerFormState.email} disabled={isLoading} />
+              </div>
+              <div className="grid gap-3">
+                <Label htmlFor="password-1">Password</Label>
+                <Input id="password-1" name="password" required placeholder="********" type='password' onChange={handleChange} value={registerFormState.password} disabled={isLoading}/>
+              </div>
+
+              {/* Komunikaty zwrotne */}
+              {error && (
+                <div className="p-3 text-sm text-red-700 bg-red-100 rounded-md" role="alert">
+                  {error}
+                </div>
+              )}
+
+              {success && (
+                <div className="p-3 text-sm text-green-700 bg-green-100 rounded-md" role="alert">
+                  Rejestracja zakończona sukcesem!
+                </div>
+              )}
             </div>
-            <DialogTitle>Sign up to shop</DialogTitle>
-            <DialogDescription>
-              We need some information about you
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4">
-            <div className="grid gap-3">
-              <Label htmlFor="username-1">Username</Label>
-              <Input id="username-1" name="username" placeholder="yourUsername" type='text' onChange={handleChange} value={registerFormState.username}/>
-            </div>
-            <div className="grid gap-3">
-              <Label htmlFor="email-1">Email</Label>
-              <Input id="email-1" name="email" placeholder="example@example.com" type='email' onChange={handleChange} value={registerFormState.email} />
-            </div>
-            <div className="grid gap-3">
-              <Label htmlFor="password-1">Password</Label>
-              <Input id="password-1" name="password" placeholder="********" type='password' onChange={handleChange} value={registerFormState.password} />
-            </div>
-          </div>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DialogClose>
-            <Button type="submit">Register</Button>
-          </DialogFooter>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+              </DialogClose>
+                <button
+                  type="submit"
+                  className={`w-full p-3 rounded-md text-white font-semibold transition ${
+                    isLoading ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
+                  disabled={isLoading}
+                >
+                  {isLoading ? '...' : 'Register'}
+                </button>
+              {/* <Button type="submit">Register</Button> */}
+            </DialogFooter>
+          </form>
         </DialogContent>
-      </form>
+      
     </Dialog>
 
-      // <form className="space-y-4">
-      //   {/* Pamiętaj o ustawieniu atrybutu 'name' w każdym inputcie */}
-      //   <input name="firstName" type="text" placeholder="Imię" onChange={handleChange} value={myFormState.firstName} className="border p-2 w-full" />
-      //   <input name="lastName" type="text" placeholder="Nazwisko" onChange={handleChange} value={myFormState.lastName} className="border p-2 w-full" />
-      //   <input name="email" type="email" placeholder="Email" onChange={handleChange} value={myFormState.email} className="border p-2 w-full" />
-      //   <input name="city" type="text" placeholder="Miasto" onChange={handleChange} value={myFormState.city} className="border p-2 w-full" />
-      //   <input name="zipCode" type="number" placeholder="Kod pocztowy (0 traktowane jako wypełnione)" onChange={handleChange} value={myFormState.zipCode} className="border p-2 w-full" />
-        
-      //   <label className="flex items-center space-x-2">
-      //       <input 
-      //           name="termsAccepted" 
-      //           type="checkbox" 
-      //           checked={myFormState.termsAccepted}
-      //           onChange={handleChange}
-      //       />
-      //       <span>Akceptuję regulamin</span>
-      //   </label>
-        
-      //   <button type="submit" className="bg-blue-500 text-white p-3 rounded-md w-full">Zapisz</button>
-      // </form>
-    // </div>
   )
 }

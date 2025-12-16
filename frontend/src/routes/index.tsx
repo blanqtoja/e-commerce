@@ -22,6 +22,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ArrowUpRightIcon } from "lucide-react"
 import RegisterDialogForm from '@/components/RegisterForm'
+import LoginDialogForm from '@/components/LoginForm'
+import { useAuth } from '@/hooks/useAuth'
 
 
 export const Route = createFileRoute('/')({ 
@@ -42,114 +44,47 @@ export const Route = createFileRoute('/')({
 
 })
 
-async function App() {
-
+function App() {
   const data = Route.useLoaderData();
-  console.log(data);
+  const { isAuthenticated, user, logout, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+        <div className="text-white text-xl">Ładowanie...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
-      <section className="relative py-20 px-6 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10"></div>
-        <div className="relative max-w-5xl mx-auto">
-          <div className="flex items-center justify-center gap-6 mb-6">
-           
-
-
-
-
-
-
-
-           <div className='flex items-center justify-center gap-6'>
-            {/* log button */}
-              {/* <Dialog>
-                <form>
-                  <DialogTrigger asChild>
-                      <Button size="lg" className="w-40 h-16 md:w-40 md:h-16" variant="outline">Log in</Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                      <DialogTitle>Edit profile</DialogTitle>
-                      <DialogDescription>
-                        Make changes to your profile here. Click save when you&apos;re
-                        done.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4">
-                      <div className="grid gap-3">
-                        <Label htmlFor="name-1">Name</Label>
-                        <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
-                      </div>
-                      <div className="grid gap-3">
-                        <Label htmlFor="username-1">Username</Label>
-                        <Input id="username-1" name="username" defaultValue="@peduarte" />
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
-                      </DialogClose>
-                      <Button type="submit">Save changes</Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </form>
-              </Dialog> */}
-
-              <RegisterDialogForm></RegisterDialogForm>
-
-              {/* signup button */}
-              <Dialog>
-                <form>
-                  <DialogTrigger asChild>
-                    <Button size="lg" className="w-30 h-16 md:w-30 md:h-16" variant="outline">Sign up</Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                      <DialogTitle>Sign up to shop</DialogTitle>
-                      <DialogDescription>
-                        We need some information about you
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4">
-                      <div className="grid gap-3">
-                        <Label htmlFor="username-1">Username</Label>
-                        <Input id="username-1" name="name" placeholder="yourUsername" type='text'/>
-                      </div>
-                      <div className="grid gap-3">
-                        <Label htmlFor="email-1">Email</Label>
-                        <Input id="email-1" name="email" placeholder="example@example.com" type='email'/>
-                      </div>
-                      <div className="grid gap-3">
-                        <Label htmlFor="password-1">Password</Label>
-                        <Input id="password-1" name="password" placeholder="********" type='password' />
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
-                      </DialogClose>
-                      <Button type="submit">Register</Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </form>
-              </Dialog>
+      {!isAuthenticated && (
+        <section className="relative py-20 px-6 text-center overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10"></div>
+          <div className="relative max-w-5xl mx-auto">
+            <div className="flex items-center justify-center gap-6 mb-6">
+              <div className='flex items-center justify-center gap-6'>
+                <LoginDialogForm></LoginDialogForm>
+                <RegisterDialogForm></RegisterDialogForm>
+              </div>
             </div>
-
-
-
-            <img
-              src="/tanstack-circle-logo.png"
-              alt="TanStack Logo"
-              className="w-24 h-24 md:w-32 md:h-32"
-            />
-            
-
-            
           </div>
-          
-        </div>
-      </section>
+        </section>
+      )}
+      
+      {isAuthenticated && (
+        <section className="relative py-20 px-6 text-center">
+          <div className="flex justify-between items-center gap-4 max-w-7xl mx-auto">
+            <div className="text-white">
+              Witaj, <span className="font-semibold">{user?.username}</span>
+              {user?.role && <span className="text-cyan-400 ml-2">({user.role})</span>}
+            </div>
+            <Button onClick={logout} variant="outline">
+              Wyloguj się
+            </Button>
+          </div>
+        </section>
+      )}
 
       <section className="py-16 px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
