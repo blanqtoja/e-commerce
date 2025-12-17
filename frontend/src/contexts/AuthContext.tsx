@@ -37,7 +37,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isAuthenticated: false,
   });
 
-  // Sprawdź token przy montowaniu komponentu
+  // allows to synchronize with external systems. check token while mounting app
   useEffect(() => {
     checkAuth();
   }, []);
@@ -88,7 +88,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       const data = await response.json();
       
-      // Przygotuj obiekt użytkownika
+      // create a user of type User with received data
       const user: User = {
         id: data.id || data.userId,
         email: email,
@@ -96,11 +96,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         role: data.type || data.role,
       };
 
-      // Zapisz w localStorage
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(user));
 
-      // Zaktualizuj stan
       setAuthState({
         user,
         token: data.token,
@@ -132,7 +130,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       const data = await response.json();
       
-      // Przygotuj obiekt użytkownika
       const user: User = {
         id: data.id || data.userId,
         email: email,
@@ -140,11 +137,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         role: data.type || data.role || 'CLIENT',
       };
 
-      // Zapisz w localStorage
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(user));
 
-      // Zaktualizuj stan
       setAuthState({
         user,
         token: data.token,
@@ -158,11 +153,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const logout = () => {
-    // Usuń z localStorage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
 
-    // Zresetuj stan
     setAuthState({
       user: null,
       token: null,
@@ -172,6 +165,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   return (
+    // share values with other components
     <AuthContext.Provider
       value={{
         ...authState,
