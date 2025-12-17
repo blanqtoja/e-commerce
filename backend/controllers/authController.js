@@ -3,10 +3,10 @@
 import bcrypt from "bcryptjs";
 import { StatusCodes } from "http-status-codes";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { generateToken } from "../utils/jwt.js";
-import { NotFoundError } from "../utils/errors.js";
+import { generateToken, generateRefreshToken } from "../utils/jwt.js";
+import { NotFoundError, UnauthorizedError } from "../utils/errors.js";
 import User from "../models/user.js";
-import { listAdmins, listClients, listUsers } from "../services/authService.js";
+import { listAdmins, listClients, listUsers, saveRefreshToken, refreshAccessToken, logoutUser } from "../services/authService.js";
 
 export const register = asyncHandler(async(req, res) => {
 
@@ -27,10 +27,14 @@ export const register = asyncHandler(async(req, res) => {
         });
 
     // in token avoid using personal data, token is not encrypted
-    const token = generateToken({id: user._id, email: user.email});
+    const accessToken = generateToken({id: user._id, email: user.email, role: user.role});
+    const refreshToken = generateRefreshToken({id: user._id, email: user.email});
+    
+    await saveRefreshToken(user._id, refreshToken);
 
     res.status(StatusCodes.CREATED).json({
-        token,
+        accessToken,
+        refreshToken,
         user: {
             id: user._id,
             email: user.email,
@@ -52,13 +56,18 @@ export const login = asyncHandler(async(req, res)=>{
         throw new UnauthorizedError('Invalid credentials');
     }
 
-    const token = generateToken({id: user._id, email: user.email, type:user.type});
+    const accessToken = generateToken({id: user._id, email: user.email, role: user.role});
+    const refreshToken = generateRefreshToken({id: user._id, email: user.email});
+    
+    await saveRefreshToken(user._id, refreshToken);
+
     res.status(StatusCodes.OK).json({
-        token,
+        accessToken,
+        refreshToken,
         user: {
             id: user._id,
             email: user.email,
-            type: user.type,
+            role: user.role,
         }
     });
 
@@ -83,10 +92,15 @@ export const registerAdminUser = asyncHandler(async(req, res) => {
         });
 
     // in token avoid using personal data, token is not encrypted
-    const token = generateToken({id: user._id, email: user.email});
+    const accessToken = generateToken({id: user._id, email: user.email, role: user.role});
+    const refreshToken = generateRefreshToken({id: user._id, email: user.email});
+    
+    // Save refresh token to database
+    await saveRefreshToken(user._id, refreshToken);
 
     res.status(StatusCodes.CREATED).json({
-        token,
+        accessToken,
+        refreshToken,
         user: {
             id: user._id,
             email: user.email,
@@ -110,3 +124,22 @@ export const getClients = asyncHandler( async(req, res)=>{
     const clients = await listClients();
     res.status(StatusCodes.OK).json(clients);
 })
+
+export const refresh = asyncHandler(async(req, res) => {
+    const { refreshToken } = req.body;
+    
+    const tokens = await refreshAccessToken(refreshToken);
+    
+    res.status(StatusCodes.OK).json(tokens);
+});
+
+export const logout = asyncHandler(async(req, res) => {
+    const { refreshToken } = req.body;
+    const userId = req.user.id;
+    
+    await logoutUser(userId, refreshToken);
+    
+    res.status(StatusCodes.OK).json({ 
+        message: 'Logged out successfully' 
+    });
+});

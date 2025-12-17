@@ -48,7 +48,19 @@ const userSchema = new mongoose.Schema({
         enum: ['CLIENT', 'WORKER', 'ADMIN'],
         required: true,
         default: 'CLIENT',
-    }
+    },
+    
+    refreshTokens: [{
+        token: {
+            type: String,
+            required: true
+        },
+        createdAt: {
+            type: Date,
+            default: Date.now,
+            expires: 604800 //7 days
+        }
+    }]
 })
 
 export default mongoose.model("User", userSchema);
