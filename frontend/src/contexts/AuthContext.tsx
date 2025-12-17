@@ -70,7 +70,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const login = async (email: string, password: string) => {
-    setAuthState(prev => ({ ...prev, isLoading: true }));
 
     try {
       const response = await fetch(`${API_URL}/login`, {
@@ -106,14 +105,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isAuthenticated: true,
       });
     } catch (error) {
-      setAuthState(prev => ({ ...prev, isLoading: false }));
       throw error;
     }
   };
 
   const register = async (username: string, email: string, password: string) => {
-    setAuthState(prev => ({ ...prev, isLoading: true }));
-
+    
     try {
       const response = await fetch(`${API_URL}/register`, {
         method: 'POST',
@@ -147,7 +144,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isAuthenticated: true,
       });
     } catch (error) {
-      setAuthState(prev => ({ ...prev, isLoading: false }));
       throw error;
     }
   };

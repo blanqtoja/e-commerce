@@ -42,6 +42,7 @@ export default function LoginDialogForm() {
   };
 
   const handleSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
+    console.log('handleSubmit called');
     e.preventDefault();
     setIsLoading(true);
     setError(null);
@@ -52,7 +53,6 @@ export default function LoginDialogForm() {
       
       setSuccess(true);
       
-      // Zamknij dialog po udanym logowaniu
       setTimeout(() => {
         setOpen(false);
         setloginFormState({ email: "", password: "" });
