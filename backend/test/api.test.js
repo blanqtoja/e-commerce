@@ -33,8 +33,8 @@ describe('Authentication', () => {
       .send(testUser);
 
     expect(res.statusCode).toBe(201);
-    expect(res.body.token).toBeDefined();
-    clientToken = res.body.token;
+    expect(res.body.accessToken).toBeDefined();
+    clientToken = res.body.accessToken;
     resClient = res.body.user;
   });
 
@@ -44,7 +44,7 @@ describe('Authentication', () => {
       .send({ email: testUser.email, password: testUser.password });
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.token).toBeDefined();
+    expect(res.body.accessToken).toBeDefined();
   });
 });
 
@@ -54,7 +54,7 @@ describe('Admin registration', () => {
       .post('/auth/register')
       .send({ ...adminUser, role: 'ADMIN' });
 
-    adminToken = res.body.token;
+    adminToken = res.body.accessToken;
     expect(adminToken).toBeDefined();
   });
 });
