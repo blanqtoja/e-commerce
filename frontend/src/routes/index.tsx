@@ -24,6 +24,7 @@ import { ArrowUpRightIcon } from "lucide-react"
 import RegisterDialogForm from '@/components/RegisterForm'
 import LoginDialogForm from '@/components/LoginForm'
 import { useAuth } from '@/hooks/useAuth'
+import { NavigationMenuDemo } from '@/components/NavMenu'
 
 
 export const Route = createFileRoute('/')({ 
@@ -57,7 +58,22 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+    <div id="top" className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+      
+      {/* nav menu */}
+      {/* <section className="flex py-6 px-6  items-center justify-center gap-6 mb-6">
+        <NavigationMenuDemo/>
+
+      </section> */}
+      <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
+        {/* Dodajemy pointer-events-none na kontenerze, aby można było klikać pod paskiem, 
+            ale musimy przywrócić pointer-events-auto na samym menu */}
+        <div className="pointer-events-auto">
+          <NavigationMenuDemo />
+        </div>
+      </section>
+
+      {/* authentication buttons */}
       {!isAuthenticated && (
         <section className="relative py-20 px-6 text-center overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10"></div>
