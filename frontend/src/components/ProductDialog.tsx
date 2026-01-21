@@ -35,7 +35,7 @@ export default function ProductDialog({product}: ProductDialogProps) {
                 </p>
             </div>   
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[600px] bg-slate-900 text-white border-slate-700">
+        <DialogContent className="sm:max-w-[70vw] bg-slate-900 text-white border-slate-700">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
                 <div className="flex flex-col gap-4">
                     <div className="aspect-square w-full relative overflow-hidden rounded-xl border border-slate-700 bg-slate-800">
