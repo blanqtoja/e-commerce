@@ -1,30 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import {
-  Zap,
-  Server,
-  Route as RouteIcon,
-  Shield,
-  Waves,
-  Sparkles,
-} from 'lucide-react'
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { ArrowUpRightIcon } from "lucide-react"
 import RegisterDialogForm from '@/components/RegisterForm'
 import LoginDialogForm from '@/components/LoginForm'
 import { useAuth } from '@/hooks/useAuth'
-import { NavigationMenuDemo } from '@/components/NavMenu'
+import { NavMenu } from '@/components/NavMenu'
 import ProductDialog from '@/components/productDialog'
 import { Product } from '@/components/types'
 
@@ -61,17 +40,10 @@ function App() {
 
   return (
     <div id="top" className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
-      
-      {/* nav menu */}
-      {/* <section className="flex py-6 px-6  items-center justify-center gap-6 mb-6">
-        <NavigationMenuDemo/>
 
-      </section> */}
       <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
-        {/* Dodajemy pointer-events-none na kontenerze, aby można było klikać pod paskiem, 
-            ale musimy przywrócić pointer-events-auto na samym menu */}
         <div className="pointer-events-auto">
-          <NavigationMenuDemo />
+          <NavMenu />
         </div>
       </section>
 

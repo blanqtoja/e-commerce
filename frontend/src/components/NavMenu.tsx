@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
-import { CircleCheckIcon, CircleHelpIcon, CircleIcon } from "lucide-react"
+import { CircleCheckIcon, CircleHelpIcon, CircleIcon, ShoppingCart } from "lucide-react"
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -12,12 +12,13 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
 import { Category } from "./types"
+import { useAuth } from "@/hooks/useAuth"
+import { Button } from "./ui/button"
 
-const scrollToSection = (id: string) => {
+const scrollToSection = (id: string) => { 
   const element = document.getElementById(id);
   if (element) {
-    // Obliczamy pozycję elementu względem góry strony
-    const offset = 100; // Margines na Twój floating navbar
+    const offset = 100;
     const elementPosition = element.getBoundingClientRect().top;
     const offsetPosition = elementPosition + window.scrollY - offset;
 
@@ -28,9 +29,35 @@ const scrollToSection = (id: string) => {
   }
 };
 
+const CategoryList = ({categories, isLoading}: {categories:Category[], isLoading: boolean}) => {
+  const createSlug = (name: string) => name.toLowerCase().replace(/\s+/g, '-')
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-6 w-[400px]">
+        <span className="animate-pulse text-muted-foreground">Loading...</span>
+      </div>
+    )
+  }
 
-export function NavigationMenuDemo() {
+  return (
+      <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+        {categories.map((category) => (
+          <ListItem
+            key={category._id}
+            title={category.name}
+            to={`/category/${createSlug(category.name)}`}
+          >
+            {category.description}
+          </ListItem>
+          ))}
+      </ul>
+  )
+                  
+}
 
+export function NavMenu() {
+  
+  const {user} = useAuth()
   const [categories, setCategories] = React.useState<Category[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
 
@@ -38,148 +65,70 @@ export function NavigationMenuDemo() {
     const fetchCategories = async () => {
       try {
         const response = await fetch("http://localhost:3000/categories")
-        if (!response.ok) throw new Error("Network response was not ok")
-        
         const data = await response.json()
         setCategories(data)
       } catch (error) {
-        console.error("Błąd podczas pobierania kategorii:", error)
+        console.error("Error fetching categories", error)
       } finally {
         setIsLoading(false)
       }
     }
-
     fetchCategories()
   }, [])
-  
-  const createSlug = (name: string) => name.toLowerCase().replace(/\s+/g, '-')
-  
+    
   return (
-    <NavigationMenu>
-      <NavigationMenuList className="flex-wrap gap-5 ">
-        <NavigationMenuItem>
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link 
-              to="/" 
-              hash="top"
-              onClick={(e) => {
-                if (window.location.pathname === "/") {
-                  e.preventDefault();
-                  scrollToSection("top");
-                }
-              }}
-            >
-              Home
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuTrigger>Categories</NavigationMenuTrigger>
-          <NavigationMenuContent>
-            <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
-              {isLoading ? (
-                <div className="flex items-center justify-center p-6 col-span-2">
-                  <span className="animate-pulse text-muted-foreground">Loading categories...</span>
-                </div>
-              ) : (
-                categories.map((category) => (
-                  <ListItem
-                    key={category._id}
-                    title={category.name}
-                    to={`/category/${createSlug(category.name)}`}
-                  >
-                    {category.description}
-                  </ListItem>
-                ))
-              )}
-            </ul>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/docs">Docs</Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem className="hidden md:block">
-          <NavigationMenuTrigger>List</NavigationMenuTrigger>
-          <NavigationMenuContent>
-            <ul className="grid w-[300px] gap-4">
-              <li>
-                <NavigationMenuLink asChild>
-                  <Link href="#">
-                    <div className="font-medium">Components</div>
-                    <div className="text-muted-foreground">
-                      Browse all components in the library.
-                    </div>
-                  </Link>
-                </NavigationMenuLink>
-                <NavigationMenuLink asChild>
-                  <Link href="#">
-                    <div className="font-medium">Documentation</div>
-                    <div className="text-muted-foreground">
-                      Learn how to use the library.
-                    </div>
-                  </Link>
-                </NavigationMenuLink>
-                <NavigationMenuLink asChild>
-                  <Link href="#">
-                    <div className="font-medium">Blog</div>
-                    <div className="text-muted-foreground">
-                      Read our latest blog posts.
-                    </div>
-                  </Link>
-                </NavigationMenuLink>
-              </li>
-            </ul>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-        <NavigationMenuItem className="hidden md:block">
-          <NavigationMenuTrigger>Simple</NavigationMenuTrigger>
-          <NavigationMenuContent>
-            <ul className="grid w-[200px] gap-4">
-              <li>
-                <NavigationMenuLink asChild>
-                  <Link href="#">Components</Link>
-                </NavigationMenuLink>
-                <NavigationMenuLink asChild>
-                  <Link href="#">Documentation</Link>
-                </NavigationMenuLink>
-                <NavigationMenuLink asChild>
-                  <Link href="#">Blocks</Link>
-                </NavigationMenuLink>
-              </li>
-            </ul>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-        <NavigationMenuItem className="hidden md:block">
-          <NavigationMenuTrigger>With Icon</NavigationMenuTrigger>
-          <NavigationMenuContent>
-            <ul className="grid w-[200px] gap-4">
-              <li>
-                <NavigationMenuLink asChild>
-                  <Link href="#" className="flex-row items-center gap-2">
-                    <CircleHelpIcon />
-                    Backlog
-                  </Link>
-                </NavigationMenuLink>
-                <NavigationMenuLink asChild>
-                  <Link href="#" className="flex-row items-center gap-2">
-                    <CircleIcon />
-                    To Do
-                  </Link>
-                </NavigationMenuLink>
-                <NavigationMenuLink asChild>
-                  <Link href="#" className="flex-row items-center gap-2">
-                    <CircleCheckIcon />
-                    Done
-                  </Link>
-                </NavigationMenuLink>
-              </li>
-            </ul>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-      </NavigationMenuList>
-    </NavigationMenu>
+    <div className="flex items-center justify-between w-full px-4">
+      <NavigationMenu>
+        <NavigationMenuList className="flex-wrap gap-5 ">
+          {/* Home */}
+          <NavigationMenuItem>
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link 
+                to="/" 
+                hash="top"
+                onClick={(e) => {
+                  if (window.location.pathname === "/") {
+                    e.preventDefault();
+                    scrollToSection("top");
+                  }
+                }}
+              >
+                Home
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+
+          {/* Categories */}
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Categories</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <CategoryList categories={categories} isLoading={isLoading} />
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+
+          {/* Products */}
+          <NavigationMenuItem>
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/products">Products</Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+         
+        </NavigationMenuList>
+      </NavigationMenu>
+
+      {/* Cart only for logged */}
+      <div className="flex items-center gap-4">
+        {user && (
+          /* Tu w przyszłości wstawisz <CartDialog /> */
+          <Button variant="outline" size="icon" className="relative border-cyan-500/50 hover:bg-cyan-500/10">
+            <ShoppingCart className="h-5 w-5 text-cyan-400" />
+            <span className="absolute -top-2 -right-2 bg-cyan-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              0
+            </span>
+          </Button>
+        )}
+      </div>
+    </div>
   )
 }
 
