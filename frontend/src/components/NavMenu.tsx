@@ -11,6 +11,7 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
+import { Category } from "./types"
 
 const scrollToSection = (id: string) => {
   const element = document.getElementById(id);
@@ -26,12 +27,6 @@ const scrollToSection = (id: string) => {
     });
   }
 };
-
-interface Category {
-  _id: string;
-  name: string;
-  description: string;
-}
 
 
 export function NavigationMenuDemo() {

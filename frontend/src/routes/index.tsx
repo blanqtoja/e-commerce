@@ -25,6 +25,8 @@ import RegisterDialogForm from '@/components/RegisterForm'
 import LoginDialogForm from '@/components/LoginForm'
 import { useAuth } from '@/hooks/useAuth'
 import { NavigationMenuDemo } from '@/components/NavMenu'
+import ProductDialog from '@/components/productDialog'
+import { Product } from '@/components/types'
 
 
 export const Route = createFileRoute('/')({ 
@@ -35,9 +37,9 @@ export const Route = createFileRoute('/')({
       throw new Error('Failed to fetch products');
     }
 
-    const products = await res.json();
+    const products: Product[] = await res.json();
 
-    if(!products) {
+    if (products.length === 0) {
       console.log('products empty');
     }
     return products;
@@ -104,55 +106,10 @@ function App() {
 
       <section className="py-16 px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {data.map((product, index) => (
-
-
-            <Dialog>
-              <form>
-                <DialogTrigger asChild>
-                  <div
-                    key={index}
-                    className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6 hover:border-cyan-500/50 trantion-all duration-300 hover:shadow-lg hover:shadow-cyan-500/10"
-                    >
-                    <div className="mb-4">{product.name}</div>
-                    <h3 className="text-xl font-semibold text-white mb-3">
-                      {product.price}
-                    </h3>
-                    <p className="text-gray-400 leading-relaxed">
-                      {product.description}
-                    </p>
-                  </div>                
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
-                  <DialogHeader>
-                    <DialogTitle>Edit profile</DialogTitle>
-                    <DialogDescription>
-                      Make changes to your profile here. Click save when you&apos;re
-                      done.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4">
-                    <div className="grid gap-3">
-                      <Label htmlFor="name-1">Name</Label>
-                      <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
-                    </div>
-                    <div className="grid gap-3">
-                      <Label htmlFor="username-1">Username</Label>
-                      <Input id="username-1" name="username" defaultValue="@peduarte" />
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button variant="outline">Cancel</Button>
-                    </DialogClose>
-                    <Button type="submit">Save changes</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </form>
-            </Dialog>
-
-
-            
+          {data.map((product: Product, index) => (
+            <ProductDialog 
+              key={product.id || index} 
+              product={product}/>
           ))}
         </div>
       </section>
