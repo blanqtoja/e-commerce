@@ -4,13 +4,13 @@ import RegisterDialogForm from '@/components/RegisterForm'
 import LoginDialogForm from '@/components/LoginForm'
 import { useAuth } from '@/hooks/useAuth'
 import { NavMenu } from '@/components/NavMenu'
-import ProductDialog from '@/components/productDialog'
+import ProductDialog from '@/components/ProductDialog'
 import { Product } from '@/components/types'
 
 
-export const Route = createFileRoute('/')({ 
+export const Route = createFileRoute('/')({
   component: App,
-  loader: async ({}) => {
+  loader: async ({ }) => {
     const res = await fetch('http://localhost:3000/products');
     if (!res.ok) {
       throw new Error('Failed to fetch products');
@@ -61,7 +61,7 @@ function App() {
           </div>
         </section>
       )}
-      
+
       {isAuthenticated && (
         <section className="relative py-20 px-6 text-center">
           <div className="flex justify-between items-center gap-4 max-w-7xl mx-auto">
@@ -79,9 +79,9 @@ function App() {
       <section className="py-16 px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {data.map((product: Product, index) => (
-            <ProductDialog 
-              key={product.id || index} 
-              product={product}/>
+            <ProductDialog
+              key={product.id || index}
+              product={product} />
           ))}
         </div>
       </section>

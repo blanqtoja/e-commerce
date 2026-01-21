@@ -15,7 +15,7 @@ import { Category } from "./types"
 import { useAuth } from "@/hooks/useAuth"
 import { Button } from "./ui/button"
 
-const scrollToSection = (id: string) => { 
+const scrollToSection = (id: string) => {
   const element = document.getElementById(id);
   if (element) {
     const offset = 100;
@@ -29,7 +29,7 @@ const scrollToSection = (id: string) => {
   }
 };
 
-const CategoryList = ({categories, isLoading}: {categories:Category[], isLoading: boolean}) => {
+const CategoryList = ({ categories, isLoading }: { categories: Category[], isLoading: boolean }) => {
   const createSlug = (name: string) => name.toLowerCase().replace(/\s+/g, '-')
   if (isLoading) {
     return (
@@ -40,24 +40,24 @@ const CategoryList = ({categories, isLoading}: {categories:Category[], isLoading
   }
 
   return (
-      <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
-        {categories.map((category) => (
-          <ListItem
-            key={category._id}
-            title={category.name}
-            to={`/category/${createSlug(category.name)}`}
-          >
-            {category.description}
-          </ListItem>
-          ))}
-      </ul>
+    <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+      {categories.map((category) => (
+        <ListItem
+          key={category._id}
+          title={category.name}
+          to={`/category/${createSlug(category.name)}`}
+        >
+          {category.description}
+        </ListItem>
+      ))}
+    </ul>
   )
-                  
+
 }
 
 export function NavMenu() {
-  
-  const {user} = useAuth()
+
+  const { user } = useAuth()
   const [categories, setCategories] = React.useState<Category[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
 
@@ -75,7 +75,7 @@ export function NavMenu() {
     }
     fetchCategories()
   }, [])
-    
+
   return (
     <div className="flex items-center justify-between w-full px-4">
       <NavigationMenu>
@@ -83,8 +83,8 @@ export function NavMenu() {
           {/* Home */}
           <NavigationMenuItem>
             <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link 
-                to="/" 
+              <Link
+                to="/"
                 hash="top"
                 onClick={(e) => {
                   if (window.location.pathname === "/") {
@@ -109,10 +109,10 @@ export function NavMenu() {
           {/* Products */}
           <NavigationMenuItem>
             <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/products">Products</Link>
+              <Link to="/products/">Products</Link>
             </NavigationMenuLink>
           </NavigationMenuItem>
-         
+
         </NavigationMenuList>
       </NavigationMenu>
 
