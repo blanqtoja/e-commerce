@@ -40,12 +40,16 @@ const productSchema = new mongoose.Schema({
             message: 'Price has to be positive number'
         }
     },
-    // category: String
+
+    // TODO:
+    // change Category field to smth like tags.
+    // it will help us to implement more advanced search and filtering.
     category: {
         type: Schema.Types.ObjectId,
         ref: 'Category',
         ref: "Category"
-    } // uncomment later
+    }
+    // category: String
 })
 
 export default mongoose.model("Product", productSchema);
