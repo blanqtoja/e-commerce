@@ -6,6 +6,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { NavMenu } from '@/components/NavMenu'
 import ProductDialog from '@/components/productDialog'
 import { Product } from '@/components/types'
+import { TableFooterExample } from '@/components/TableDemo'
+import { TableActions } from '@/components/actionTable'
 
 
 export const Route = createFileRoute('/')({ 
@@ -40,6 +42,7 @@ function App() {
 
   return (
     <div id="top" className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+
 
       <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
         <div className="pointer-events-auto">
@@ -85,6 +88,9 @@ function App() {
           ))}
         </div>
       </section>
+
+      <TableFooterExample></TableFooterExample>
+<TableActions></TableActions>
     </div>
   )
 }

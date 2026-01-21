@@ -5,7 +5,7 @@
 // GET app_url/orders/status/id - pobranie zamówień z określonym stanem
 
 import express from 'express'
-import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder, addOpinionToOrder } from '../controllers/orderController.js';
+import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder, addOpinionToOrder, getCartUser, getProductsFromOrder} from '../controllers/orderController.js';
 import { authenticate } from '../middleware/auth.js';
 
 const orderRouter = express.Router();
@@ -20,7 +20,13 @@ orderRouter.post('/', authenticate, insertOrder);
 orderRouter.patch('/id/:id', updateOrder);
 
 // GET /status/id - collects orders with a specific status
-orderRouter.get('/status/id/:id', getOrdersByStatus);
+orderRouter.get('/status/:name', getOrdersByStatus);
+
+// GET /cart/userid - collects cart with a cart for speciffic user
+orderRouter.get('/cart/:userid', getCartUser);
+
+// get all prods from order
+orderRouter.get('/products/:orderId', getProductsFromOrder);
 
 //todo:  Metoda POST app_url/orders/{id}/opinions powinna umożliwiać dodanie opinii do zamówienia o podanym identyfikatorze.
 //todo: zabezpiecz metodę przed nieautoryzowanym dostępem

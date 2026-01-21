@@ -20,7 +20,7 @@ interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (username: string, email: string, password: string) => Promise<void>;
   logout: () => void;
-  checkAuth: () => void;
+  checkAuth: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -39,29 +39,51 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // allows to synchronize with external systems. check token while mounting app
   useEffect(() => {
-    checkAuth();
+    const initAuth = async () => {
+      await checkAuth();
+    };
+    initAuth();
   }, []);
 
-  const checkAuth = () => {
+  const checkAuth = async () => {
     if (typeof window === 'undefined') {
       setAuthState(prev => ({ ...prev, isLoading: false }));
       return;
     }
 
     const token = localStorage.getItem('token');
-    const userStr = localStorage.getItem('user');
 
-    if (token && userStr) {
+    if (token) {
       try {
-        const user = JSON.parse(userStr);
-        setAuthState({
-          user,
-          token,
-          isLoading: false,
-          isAuthenticated: true,
+        const response = await fetch(`${API_URL}/me`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
         });
+
+        if (response.ok) {
+          const data = await response.json();
+          const user: User = {
+            id: data.id || data.userId,
+            email: data.email,
+            username: data.username,
+            role: data.type || data.role,
+          };
+
+          localStorage.setItem('user', JSON.stringify(user));
+          setAuthState({
+            user,
+            token,
+            isLoading: false,
+            isAuthenticated: true,
+          });
+        } else {
+          logout();
+        }
       } catch (error) {
-        console.error('Error parsing user data:', error);
+        console.error('Error checking authentication:', error);
         logout();
       }
     } else {

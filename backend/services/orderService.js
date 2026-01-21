@@ -26,12 +26,34 @@ export async function updateOrderById(orderId, updates) {
   return order.updateWithRules(updates);
 }
 
-export async function listOrdersByStatus(statusId) {
-  const orders = await Order.find({ status: statusId });
+export async function listOrdersByStatus(name) {
+  const orders = await Order.find({ status: name });
   if (orders.length === 0) {
       throw new NoContentError('No matching orders');
   }
   return orders;
+}
+
+export async function cartByUser(userid) {
+  const orders = await Order.find({ status: 'NOT_APPROVED', username: userid });
+  if (orders.length === 0) {
+      throw new NoContentError('No matching orders');
+  }
+  return orders;
+}
+
+export async function listProductsFromOrder(orderId) {
+  const order = await Order.findById(orderId).populate('products');
+
+  if (!order) {
+    throw new Error('Order not found');
+  }
+
+  if (order.products.length === 0) {
+    return []; 
+  }
+
+  return order.products;
 }
 
 export async function addOpinion(orderId, text, stars) {

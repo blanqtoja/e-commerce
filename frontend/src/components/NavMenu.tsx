@@ -11,7 +11,7 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
-import { Category } from "./types"
+import { Category, Order } from "./types"
 import { useAuth } from "@/hooks/useAuth"
 import { Button } from "./ui/button"
 
@@ -59,7 +59,9 @@ export function NavMenu() {
   
   const {user} = useAuth()
   const [categories, setCategories] = React.useState<Category[]>([])
+  const [cart, setCart] = React.useState<Order[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
+  const [isCart, setIsCart] = React.useState(false)
 
   React.useEffect(() => {
     const fetchCategories = async () => {
@@ -73,6 +75,24 @@ export function NavMenu() {
         setIsLoading(false)
       }
     }
+    // if(user){
+    //   const fetchCart = async () => {
+    //     try {
+    //       const response = await fetch(`http://localhost:3000/cart/${user.id}`)
+    //       const data = await response.json()
+    //       setCart(data)
+    //       setIsCart(true)
+    //     } catch (error) {
+    //       console.error("Error fetching carts", error)
+    //     } finally {
+    //       setIsLoading(false)
+    //       setIsCart(false)
+    //     }
+    //   }
+      
+    //   fetchCart()
+    // }
+    
     fetchCategories()
   }, [])
     
@@ -119,13 +139,15 @@ export function NavMenu() {
       {/* Cart only for logged */}
       <div className="flex items-center gap-4">
         {user && (
-          /* Tu w przyszłości wstawisz <CartDialog /> */
-          <Button variant="outline" size="icon" className="relative border-cyan-500/50 hover:bg-cyan-500/10">
-            <ShoppingCart className="h-5 w-5 text-cyan-400" />
-            <span className="absolute -top-2 -right-2 bg-cyan-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-              0
-            </span>
-          </Button>
+          <Link href={`/cart/${user.id}`}>
+            <Button variant="outline" size="icon" className="relative border-cyan-500/50 hover:bg-cyan-500/10">
+              <ShoppingCart className="h-5 w-5 text-cyan-400" />
+                
+              <span className="absolute -top-2 -right-2 bg-cyan-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                0
+              </span>
+            </Button>
+          </Link>
         )}
       </div>
     </div>
