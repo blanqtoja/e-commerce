@@ -69,7 +69,7 @@ export default function ProductDialog({product}: ProductDialogProps) {
                     Add to cart
                 </Button>
             </DialogFooter>
-            </DialogContent>
+        </DialogContent>
     </Dialog>
   )
 }
