@@ -23,35 +23,71 @@ interface CartItem {
 export const Route = createFileRoute('/')({
   component: RouteComponent,
 })
+
 function RouteComponent() {
   const { user, isLoading: isAuthLoading } = useAuth();
   const [cartItems, setCartItems] = React.useState<CartItem[]>([]);
   const [isCartLoading, setIsCartLoading] = React.useState(true);
+  const [orderId, setOrderId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (isAuthLoading) return;
-    if (!user?.id) {
-      setIsCartLoading(false);
-      return;
-    }
+    if (isAuthLoading || !user?.id) return;
 
     const fetchOrder = async () => {
       try {
         const response = await fetch(`http://localhost:3000/cart/${user.id}`);
-        if (!response.ok) throw new Error("Błąd pobierania");
         const data = await response.json();
-
-        const products = Array.isArray(data) ? data[0]?.products : data?.products;
-        setCartItems(products || []);
+        
+        const activeOrder = Array.isArray(data) ? data[0] : data;
+        
+        if (activeOrder) {
+          setCartItems(activeOrder.products || []);
+          setOrderId(activeOrder._id); // Zapisujemy ID zamówienia do PATCH
+        }
       } catch (error) {
-        console.error("Błąd:", error);
+        console.error(error);
       } finally {
         setIsCartLoading(false);
       }
     };
-
     fetchOrder();
   }, [user?.id, isAuthLoading]);
+ 
+
+  const handleDeleteProduct = async (productId: string) => {
+    // 1. Znajdź aktualne zamówienie (zakładamy, że masz do niego ID lub pobieramy je z pierwszego fetchu)
+    // Jeśli Twój endpoint /cart/:userid zwraca obiekt z _id zamówienia:
+    const orderId = (cartItems as any)._originalOrderId; // Musisz zapisać ID zamówienia podczas fetchu
+
+    // 2. Przygotuj nową listę produktów bez usuwanego elementu
+    const updatedProducts = cartItems
+      .filter(item => item.product._id !== productId)
+      .map(item => ({
+        product: item.product._id, // Backend oczekuje ID produktu
+        amount: item.amount
+      }));
+
+    try {
+      const response = await fetch(`http://localhost:3000/orders/id/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ products: updatedProducts })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Błąd podczas usuwania");
+      }
+
+      // 3. Aktualizuj stan lokalny po sukcesie
+      setCartItems(prev => prev.filter(item => item.product._id !== productId));
+    } catch (error) {
+      console.error("Delete error:", error);
+      alert("Nie można usunąć produktu (prawdopodobnie zamówienie jest już zatwierdzone)");
+    }
+  };
+
+  
 
   const total = cartItems.reduce((acc, item) => acc + (item.product.price * item.amount), 0);
 
@@ -75,6 +111,7 @@ function RouteComponent() {
               <TableHead className="text-center text-cyan-400">Ilość</TableHead>
               <TableHead className="text-right text-cyan-400">Cena jdn.</TableHead>
               <TableHead className="text-right text-cyan-400">Suma</TableHead>
+              <TableHead className="w-[50px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -98,6 +135,16 @@ function RouteComponent() {
                   </TableCell>
                   <TableCell className="text-right font-bold text-cyan-100">
                     ${(item.amount * item.product.price).toFixed(2)}
+                  </TableCell>
+                  <TableCell>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => handleDeleteProduct(item.product._id)}
+                      className="text-slate-500 hover:text-red-400 hover:bg-red-400/10 transition-colors"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))
