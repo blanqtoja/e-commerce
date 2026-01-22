@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react' // Dodajemy hooki
+import { useState, useEffect } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   Table,
@@ -9,17 +9,18 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input" // Upewnij się, że masz ten komponent
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select" // Upewnij się, że masz te komponenty
+} from "@/components/ui/select"
 import { NavMenu } from '@/components/NavMenu'
 import { useAuth } from '@/hooks/useAuth'
 import { Product } from '@/components/types'
+import { Badge } from "@/components/ui/badge"
 
 export const Route = createFileRoute('/products/')({
   loader: async (): Promise<Product[]> => {
@@ -34,12 +35,12 @@ function ProductsComponent() {
   const allProducts = Route.useLoaderData()
   const { isAuthenticated, user, logout, isLoading } = useAuth()
 
-  // --- STAN FILTROWANIA ---
+  // filter state
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(allProducts)
   const [priceLimit, setPriceLimit] = useState<string>('')
   const [operator, setOperator] = useState<'above' | 'below'>('above')
 
-  // Synchronizacja stanu z loaderem (gdyby dane w API się zmieniły)
+  // sync state with loader (if data in API changes)
   useEffect(() => {
     setFilteredProducts(allProducts)
   }, [allProducts])
@@ -98,7 +99,7 @@ function ProductsComponent() {
       </section>
 
       <section className="py-8 px-6 max-w-7xl mx-auto">
-        {/* --- PASEK FILTROWANIA --- */}
+        {/* FILTERING BAR */}
         <div className="flex flex-wrap items-center gap-4 mb-8 p-4 bg-slate-800/30 border border-slate-700 rounded-xl backdrop-blur-sm">
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Price value</span>
@@ -140,7 +141,7 @@ function ProductsComponent() {
           </Button>
         </div>
 
-        {/* --- TABELA --- */}
+        {/* TABLE */}
         <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
           <Table>
             <TableHeader className="bg-slate-800/50">
@@ -155,12 +156,22 @@ function ProductsComponent() {
             <TableBody>
               {filteredProducts.length > 0 ? (
                 filteredProducts.map((product, index) => (
-                  <TableRow key={product.id} className="border-slate-800 hover:bg-slate-800/30 transition-colors group">
-                    <TableCell className="font-mono text-cyan-500 w-12">
-                      {index + 1}.
-                    </TableCell>
-                    <TableCell className="font-medium text-slate-200">
-                      {product.name}
+                  <TableRow key={product.id}>
+                    <TableCell className="font-mono text-cyan-500 w-12">{index + 1}.</TableCell>
+                    <TableCell>
+                      <div className="font-medium text-slate-200">{product.name}</div>
+                      {/* Wyświetlanie tagów pod nazwą lub w nowej kolumnie */}
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {product.categories.map((cat) => (
+                          <Badge
+                            key={cat}
+                            variant="secondary"
+                            className="bg-slate-800 text-cyan-400 border-slate-700 text-[10px] uppercase transition-colors hover:bg-cyan-500 hover:text-white"
+                          >
+                            {cat}
+                          </Badge>
+                        ))}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">

@@ -41,14 +41,18 @@ const productSchema = new mongoose.Schema({
         }
     },
 
-    // TODO:
-    // change Category field to smth like tags.
-    // it will help us to implement more advanced search and filtering.
+    categories: [{
+        type: String,
+        trim: true
+    }]
+
+    /*
     category: {
         type: Schema.Types.ObjectId,
         ref: 'Category',
         ref: "Category"
     }
+    */
     // category: String
 })
 
