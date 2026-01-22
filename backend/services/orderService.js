@@ -40,6 +40,13 @@ export async function cartByUser(userid) {
   return orders;
 }
 
+export async function getAllOrdersForUser(userid) {
+  console.log('getAllOrdersForUser called with userid:', userid);
+  const orders = await Order.find({ username: userid }).populate('products.product').sort({ ack_date: -1 });
+  console.log('User orders:', orders);
+  return orders;
+}
+
 export async function listProductsFromOrder(orderId) {
   const order = await Order.findById(orderId).populate('products');
 

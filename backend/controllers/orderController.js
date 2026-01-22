@@ -5,6 +5,7 @@ import {
     updateOrderById,
     addOpinion,
     cartByUser,
+    getAllOrdersForUser,
     listProductsFromOrder,
 } from '../services/orderService.js';
 import {
@@ -39,6 +40,11 @@ export const getOrdersByStatus = asyncHandler( async(req, res) =>{
 
 export const getCartUser = asyncHandler( async(req, res) =>{
     const orders = await cartByUser(req.params.userid);
+    return res.status(StatusCodes.OK).json(orders);
+});
+
+export const getUserAllOrders = asyncHandler( async(req, res) =>{
+    const orders = await getAllOrdersForUser(req.params.userid);
     return res.status(StatusCodes.OK).json(orders);
 });
 

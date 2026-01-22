@@ -8,6 +8,8 @@ import ProductDialog from '@/components/productDialog'
 import { Product } from '@/components/types'
 import { TableFooterExample } from '@/components/TableDemo'
 import { TableActions } from '@/components/actionTable'
+import { Link } from '@tanstack/react-router'
+import { History } from 'lucide-react'
 
 
 export const Route = createFileRoute('/')({ 
@@ -72,9 +74,16 @@ function App() {
               Witaj, <span className="font-semibold">{user?.username}</span>
               {user?.role && <span className="text-cyan-400 ml-2">({user.role})</span>}
             </div>
-            <Button onClick={logout} variant="outline">
-              Wyloguj się
-            </Button>
+            <div className="flex gap-3">
+              <Link to="/client/my-orders">
+                <Button className="bg-cyan-600 hover:bg-cyan-500 text-white">
+                  <History className="mr-2 h-4 w-4" /> Moje zamówienia
+                </Button>
+              </Link>
+              <Button onClick={logout} variant="outline">
+                Wyloguj się
+              </Button>
+            </div>
           </div>
         </section>
       )}
@@ -88,6 +97,8 @@ function App() {
           ))}
         </div>
       </section>
+          
+          
 
       <TableFooterExample></TableFooterExample>
 <TableActions></TableActions>
