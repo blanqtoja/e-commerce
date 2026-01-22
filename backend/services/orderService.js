@@ -35,10 +35,8 @@ export async function listOrdersByStatus(name) {
 }
 
 export async function cartByUser(userid) {
-  const orders = await Order.find({ status: 'NOT_APPROVED', username: userid });
-  if (orders.length === 0) {
-      throw new NoContentError('No matching orders');
-  }
+  const orders = await Order.find({ status: 'NOT_APPROVED', username: userid }).populate('products.product');
+  console.log('Cart data:', JSON.stringify(orders, null, 2));
   return orders;
 }
 

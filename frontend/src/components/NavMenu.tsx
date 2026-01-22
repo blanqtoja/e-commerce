@@ -139,7 +139,7 @@ export function NavMenu() {
       {/* Cart only for logged */}
       <div className="flex items-center gap-4">
         {user && (
-          <Link href={`/cart/${user.id}`}>
+          <Link href={`/cart`}>
             <Button variant="outline" size="icon" className="relative border-cyan-500/50 hover:bg-cyan-500/10">
               <ShoppingCart className="h-5 w-5 text-cyan-400" />
                 

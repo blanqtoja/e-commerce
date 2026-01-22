@@ -14,13 +14,14 @@ import {
 import { Product } from '@/components/types'
 import React from 'react'
 import { useAuth } from '@/hooks/useAuth'
+import { CheckoutDialog } from '@/components/cart/CheckoutDialog'
 
 interface CartItem {
     product: Product;
     amount: number;
 }
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute('/cart/')({
   component: RouteComponent,
 })
 
@@ -35,17 +36,32 @@ function RouteComponent() {
 
     const fetchOrder = async () => {
       try {
-        const response = await fetch(`http://localhost:3000/cart/${user.id}`);
+        console.log('Fetching cart for user:', user.id);
+        const response = await fetch(`http://localhost:3000/orders/cart/${user.id}`);
+        
+        if (!response.ok) {
+          console.error('Cart fetch failed:', response.status);
+          setIsCartLoading(false);
+          return;
+        }
+        
         const data = await response.json();
+        console.log('Cart data:', data);
         
-        const activeOrder = Array.isArray(data) ? data[0] : data;
-        
-        if (activeOrder) {
+        // data to tablica zamowien
+        if (Array.isArray(data) && data.length > 0) {
+          const activeOrder = data[0];
           setCartItems(activeOrder.products || []);
-          setOrderId(activeOrder._id); // Zapisujemy ID zamówienia do PATCH
+          setOrderId(activeOrder._id);
+          console.log('Loaded order:', activeOrder.products);
+        } else {
+          console.log('No active orders found');
+          setCartItems([]);
+          setOrderId(null);
         }
       } catch (error) {
-        console.error(error);
+        console.error('Cart fetch error:', error);
+        setCartItems([]);
       } finally {
         setIsCartLoading(false);
       }
@@ -55,15 +71,13 @@ function RouteComponent() {
  
 
   const handleDeleteProduct = async (productId: string) => {
-    // 1. Znajdź aktualne zamówienie (zakładamy, że masz do niego ID lub pobieramy je z pierwszego fetchu)
-    // Jeśli Twój endpoint /cart/:userid zwraca obiekt z _id zamówienia:
-    const orderId = (cartItems as any)._originalOrderId; // Musisz zapisać ID zamówienia podczas fetchu
+    
+    const orderId = (cartItems as any)._id; 
 
-    // 2. Przygotuj nową listę produktów bez usuwanego elementu
     const updatedProducts = cartItems
       .filter(item => item.product._id !== productId)
       .map(item => ({
-        product: item.product._id, // Backend oczekuje ID produktu
+        product: item.product._id, 
         amount: item.amount
       }));
 
@@ -79,7 +93,6 @@ function RouteComponent() {
         throw new Error(errorData.message || "Błąd podczas usuwania");
       }
 
-      // 3. Aktualizuj stan lokalny po sukcesie
       setCartItems(prev => prev.filter(item => item.product._id !== productId));
     } catch (error) {
       console.error("Delete error:", error);
@@ -87,7 +100,10 @@ function RouteComponent() {
     }
   };
 
-  
+  const handleSuccess = () => {
+    // navigate({ to: '/orders/success' })
+    alert("Sukces")
+  }
 
   const total = cartItems.reduce((acc, item) => acc + (item.product.price * item.amount), 0);
 
@@ -159,6 +175,15 @@ function RouteComponent() {
             </TableRow>
           </TableFooter>
         </Table>
+      </div>
+
+      <div className="flex justify-end gap-4">
+        <Button variant="outline">Wróć do sklepu</Button>
+        
+        <CheckoutDialog 
+          orderId={orderId} 
+          onSuccess={handleSuccess} 
+        />
       </div>
     </div>
   )
