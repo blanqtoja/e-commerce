@@ -13,47 +13,54 @@ import {
 } from "@/components/ui/table"
 import { Product } from '@/components/types'
 import React from 'react'
+import { useAuth } from '@/hooks/useAuth'
 
 interface CartItem {
     product: Product;
     amount: number;
 }
 
-export const Route = createFileRoute('/cart/$userId')({
+export const Route = createFileRoute('/')({
   component: RouteComponent,
 })
 function RouteComponent() {
-  const { orderId } = Route.useParams()
-  const [cartItems, setCartItems] = React.useState<CartItem[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const [cartItems, setCartItems] = React.useState<CartItem[]>([]);
+  const [isCartLoading, setIsCartLoading] = React.useState(true);
 
   React.useEffect(() => {
+    if (isAuthLoading) return;
+    if (!user?.id) {
+      setIsCartLoading(false);
+      return;
+    }
+
     const fetchOrder = async () => {
       try {
-        const response = await fetch(`http://localhost:3000/orders/products/${orderId}`)
-        if (!response.ok) throw new Error("Błąd pobierania danych")
-        const data = await response.json()
-        setCartItems(data) // data to tablica obiektów { product, amount }
+        const response = await fetch(`http://localhost:3000/cart/${user.id}`);
+        if (!response.ok) throw new Error("Błąd pobierania");
+        const data = await response.json();
+
+        const products = Array.isArray(data) ? data[0]?.products : data?.products;
+        setCartItems(products || []);
       } catch (error) {
-        console.error("Error fetching products from order", error)
+        console.error("Błąd:", error);
       } finally {
-        setIsLoading(false)
+        setIsCartLoading(false);
       }
-    }
-    fetchOrder()
-  }, [orderId])
+    };
 
-  // Obliczanie sumy całkowitej
-  const total = cartItems.reduce((acc, item) => {
-    return acc + (item.product.price * item.amount)
-  }, 0)
+    fetchOrder();
+  }, [user?.id, isAuthLoading]);
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-64 text-cyan-500 animate-pulse">
-        Inicjalizacja systemów...
-      </div>
-    )
+  const total = cartItems.reduce((acc, item) => acc + (item.product.price * item.amount), 0);
+
+  if (isAuthLoading) {
+    return <div className="flex justify-center items-center h-screen text-cyan-500">Inicjalizacja systemów...</div>;
+  }
+
+  if (isCartLoading) {
+    return <div className="flex justify-center items-center h-screen text-cyan-500 animate-pulse">Pobieranie zawartości kontenera...</div>;
   }
 
   return (
