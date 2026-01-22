@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CartIndexRouteImport } from './routes/cart/index'
 import { Route as ProductsProductsRouteImport } from './routes/products/products'
 import { Route as ProductsProductIdRouteImport } from './routes/products/$productId'
+import { Route as ClientMyProfileRouteImport } from './routes/client/my-profile'
+import { Route as ClientMyOrdersRouteImport } from './routes/client/my-orders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,15 +36,29 @@ const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
   path: '/products/$productId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClientMyProfileRoute = ClientMyProfileRouteImport.update({
+  id: '/client/my-profile',
+  path: '/client/my-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientMyOrdersRoute = ClientMyOrdersRouteImport.update({
+  id: '/client/my-orders',
+  path: '/client/my-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/client/my-orders': typeof ClientMyOrdersRoute
+  '/client/my-profile': typeof ClientMyProfileRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products/products': typeof ProductsProductsRoute
   '/cart': typeof CartIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/client/my-orders': typeof ClientMyOrdersRoute
+  '/client/my-profile': typeof ClientMyProfileRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products/products': typeof ProductsProductsRoute
   '/cart': typeof CartIndexRoute
@@ -50,18 +66,34 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/client/my-orders': typeof ClientMyOrdersRoute
+  '/client/my-profile': typeof ClientMyProfileRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products/products': typeof ProductsProductsRoute
   '/cart/': typeof CartIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/products/$productId' | '/products/products' | '/cart'
+  fullPaths:
+    | '/'
+    | '/client/my-orders'
+    | '/client/my-profile'
+    | '/products/$productId'
+    | '/products/products'
+    | '/cart'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/products/$productId' | '/products/products' | '/cart'
+  to:
+    | '/'
+    | '/client/my-orders'
+    | '/client/my-profile'
+    | '/products/$productId'
+    | '/products/products'
+    | '/cart'
   id:
     | '__root__'
     | '/'
+    | '/client/my-orders'
+    | '/client/my-profile'
     | '/products/$productId'
     | '/products/products'
     | '/cart/'
@@ -69,6 +101,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ClientMyOrdersRoute: typeof ClientMyOrdersRoute
+  ClientMyProfileRoute: typeof ClientMyProfileRoute
   ProductsProductIdRoute: typeof ProductsProductIdRoute
   ProductsProductsRoute: typeof ProductsProductsRoute
   CartIndexRoute: typeof CartIndexRoute
@@ -104,11 +138,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/client/my-profile': {
+      id: '/client/my-profile'
+      path: '/client/my-profile'
+      fullPath: '/client/my-profile'
+      preLoaderRoute: typeof ClientMyProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/client/my-orders': {
+      id: '/client/my-orders'
+      path: '/client/my-orders'
+      fullPath: '/client/my-orders'
+      preLoaderRoute: typeof ClientMyOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ClientMyOrdersRoute: ClientMyOrdersRoute,
+  ClientMyProfileRoute: ClientMyProfileRoute,
   ProductsProductIdRoute: ProductsProductIdRoute,
   ProductsProductsRoute: ProductsProductsRoute,
   CartIndexRoute: CartIndexRoute,

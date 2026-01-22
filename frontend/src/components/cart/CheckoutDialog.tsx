@@ -1,8 +1,5 @@
 import React from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import * as z from "zod"
-import { CreditCard, Loader2 } from "lucide-react"
+import { CreditCard, Loader2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -12,51 +9,37 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-
-// Schemat walidacji zgodny z Twoim modelem Mongoose
-const checkoutSchema = z.object({
-  email: z.string().email("Niepoprawny format email"),
-  phone: z.string().min(9, "Numer telefonu jest za krótki"),
-  username: z.string().min(2, "Nazwa użytkownika jest wymagana"),
-})
-
-type CheckoutValues = z.infer<typeof checkoutSchema>
 
 interface CheckoutDialogProps {
-  orderId: string
+  orderId: string | null
+  email: string
+  phone: string
+  username: string
   onSuccess: () => void
 }
 
-export function CheckoutDialog({ orderId, onSuccess }: CheckoutDialogProps) {
+export function CheckoutDialog({ 
+  orderId, 
+  email, 
+  phone, 
+  username,
+  onSuccess 
+}: CheckoutDialogProps) {
   const [isPending, setIsPending] = React.useState(false)
   const [isOpen, setIsOpen] = React.useState(false)
 
-  const form = useForm<CheckoutValues>({
-    resolver: zodResolver(checkoutSchema),
-    defaultValues: {
-      email: "",
-      phone: "",
-      username: "",
-    },
-  })
+  const handleOrder = async () => {
+    if (!orderId) {
+      alert("Brak ID zamówienia")
+      return
+    }
 
-  const onSubmit = async (values: CheckoutValues) => {
     setIsPending(true)
     try {
       const response = await fetch(`http://localhost:3000/orders/id/${orderId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...values,
           status: "APPROVED",
           ack_date: new Date(),
         }),
@@ -68,6 +51,7 @@ export function CheckoutDialog({ orderId, onSuccess }: CheckoutDialogProps) {
       onSuccess()
     } catch (error) {
       console.error("Błąd podczas składania zamówienia:", error)
+      alert("Błąd podczas przetwarzania zamówienia")
     } finally {
       setIsPending(false)
     }
@@ -82,64 +66,49 @@ export function CheckoutDialog({ orderId, onSuccess }: CheckoutDialogProps) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px] bg-slate-950 border-cyan-500/30 text-slate-100">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-cyan-400">Finalizacja zamówienia</DialogTitle>
+          <DialogTitle className="text-2xl font-bold text-cyan-400">Podsumowanie zamówienia</DialogTitle>
           <DialogDescription className="text-slate-400">
-            Wprowadź dane do wysyłki, aby zatwierdzić zamówienie nr <span className="text-cyan-500 font-mono">{orderId}</span>
+            Zamówienie nr <span className="text-cyan-500 font-mono">{orderId}</span>
           </DialogDescription>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Imię i Nazwisko / Nick</FormLabel>
-                  <FormControl>
-                    <Input {...field} className="bg-white/5 border-cyan-500/20 focus:border-cyan-500" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input type="email" {...field} className="bg-white/5 border-cyan-500/20 focus:border-cyan-500" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Numer telefonu</FormLabel>
-                  <FormControl>
-                    <Input {...field} className="bg-white/5 border-cyan-500/20 focus:border-cyan-500" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="pt-4">
-              <Button type="submit" disabled={isPending} className="w-full bg-cyan-600 hover:bg-cyan-500 text-white">
-                {isPending ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Przetwarzanie...</>
-                ) : (
-                  "Potwierdzam zakup"
-                )}
-              </Button>
-            </div>
-          </form>
-        </Form>
+        <div className="space-y-4 py-4">
+          <div className="border-b border-cyan-500/20 pb-4">
+            <p className="text-sm text-slate-400">Imię i Nazwisko</p>
+            <p className="text-lg font-semibold text-slate-100">{username}</p>
+          </div>
+          
+          <div className="border-b border-cyan-500/20 pb-4">
+            <p className="text-sm text-slate-400">Email</p>
+            <p className="text-lg font-semibold text-slate-100">{email}</p>
+          </div>
+          
+          <div className="border-b border-cyan-500/20 pb-4">
+            <p className="text-sm text-slate-400">Numer telefonu</p>
+            <p className="text-lg font-semibold text-slate-100">{phone}</p>
+          </div>
+        </div>
+
+        <div className="flex gap-3 pt-4">
+          <Button 
+            variant="outline"
+            onClick={() => setIsOpen(false)}
+            className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-900"
+          >
+            <X className="mr-2 h-4 w-4" /> Anuluj
+          </Button>
+          <Button 
+            onClick={handleOrder}
+            disabled={isPending}
+            className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white"
+          >
+            {isPending ? (
+              <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Przetwarzanie...</>
+            ) : (
+              "Zamów"
+            )}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   )

@@ -30,6 +30,9 @@ function RouteComponent() {
   const [cartItems, setCartItems] = React.useState<CartItem[]>([]);
   const [isCartLoading, setIsCartLoading] = React.useState(true);
   const [orderId, setOrderId] = React.useState<string | null>(null);
+  const [orderEmail, setOrderEmail] = React.useState('');
+  const [orderPhone, setOrderPhone] = React.useState('');
+  const [orderUsername, setOrderUsername] = React.useState('');
 
   React.useEffect(() => {
     if (isAuthLoading || !user?.id) return;
@@ -52,8 +55,9 @@ function RouteComponent() {
         if (Array.isArray(data) && data.length > 0) {
           const activeOrder = data[0];
           setCartItems(activeOrder.products || []);
-          setOrderId(activeOrder._id);
-          console.log('Loaded order:', activeOrder.products);
+          setOrderId(activeOrder._id);          setOrderEmail(activeOrder.email || '');
+          setOrderPhone(activeOrder.phone || '');
+          setOrderUsername(activeOrder.username || '');          console.log('Loaded order:', activeOrder.products);
         } else {
           console.log('No active orders found');
           setCartItems([]);
@@ -71,8 +75,10 @@ function RouteComponent() {
  
 
   const handleDeleteProduct = async (productId: string) => {
-    
-    const orderId = (cartItems as any)._id; 
+    if (!orderId) {
+      alert("Nie znaleziono ID zamówienia");
+      return;
+    }
 
     const updatedProducts = cartItems
       .filter(item => item.product._id !== productId)
@@ -101,8 +107,7 @@ function RouteComponent() {
   };
 
   const handleSuccess = () => {
-    // navigate({ to: '/orders/success' })
-    alert("Sukces")
+    navigate({ to: '/my-orders' })
   }
 
   const total = cartItems.reduce((acc, item) => acc + (item.product.price * item.amount), 0);
@@ -181,7 +186,10 @@ function RouteComponent() {
         <Button variant="outline">Wróć do sklepu</Button>
         
         <CheckoutDialog 
-          orderId={orderId} 
+          orderId={orderId || ''} 
+          email={orderEmail}
+          phone={orderPhone}
+          username={orderUsername}
           onSuccess={handleSuccess} 
         />
       </div>
