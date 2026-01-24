@@ -46,3 +46,18 @@ export async function addOpinion(orderId, text, stars) {
 
   return await order.addOpinion(text, stars);
 }
+
+export async function getUserNotApprovedOrders(userId) {
+  const orders = await Order.find({
+    username: userId,
+    status: 'NOT_APPROVED'
+  })
+  .populate('username')
+  .populate('products.product');
+  
+  if (orders.length === 0) {
+    throw new NoContentError('No NOT_APPROVED orders found');
+  }
+  
+  return orders;
+}

@@ -4,6 +4,7 @@ import {
     listOrdersByStatus,
     updateOrderById,
     addOpinion,
+    getUserNotApprovedOrders,
 } from '../services/orderService.js';
 import {
     StatusCodes,
@@ -44,4 +45,10 @@ export const addOpinionToOrder = asyncHandler( async(req, res) =>{
     );
 
     return res.status(StatusCodes.CREATED).json(result);
+});
+
+export const getUserNotApprovedOrdersHandler = asyncHandler(async (req, res) => {
+    const userId = req.user.id;
+    const orders = await getUserNotApprovedOrders(userId);
+    return res.status(StatusCodes.OK).json(orders);
 });

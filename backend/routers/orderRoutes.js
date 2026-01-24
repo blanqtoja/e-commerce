@@ -5,7 +5,7 @@
 // GET app_url/orders/status/id - pobranie zamówień z określonym stanem
 
 import express from 'express'
-import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder, addOpinionToOrder } from '../controllers/orderController.js';
+import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder, addOpinionToOrder, getUserNotApprovedOrdersHandler } from '../controllers/orderController.js';
 import { authenticate } from '../middleware/auth.js';
 
 const orderRouter = express.Router();
@@ -26,5 +26,8 @@ orderRouter.get('/status/id/:id', getOrdersByStatus);
 //todo: zabezpiecz metodę przed nieautoryzowanym dostępem
 // POST app_url/orders/{id}/opinions 
 orderRouter.post('/:id/opinions', authenticate, addOpinionToOrder);
+
+// GET /user/not-approved - get logged in user's NOT_APPROVED orders (fully populated)
+orderRouter.get('/user/not-approved', authenticate, getUserNotApprovedOrdersHandler);
 
 export default orderRouter;
