@@ -120,12 +120,14 @@ export function NavMenu() {
       <div className="flex items-center gap-4">
         {user && (
           /* Tu w przyszłości wstawisz <CartDialog /> */
-          <Button variant="outline" size="icon" className="relative border-cyan-500/50 hover:bg-cyan-500/10">
-            <ShoppingCart className="h-5 w-5 text-cyan-400" />
-            <span className="absolute -top-2 -right-2 bg-cyan-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-              0
-            </span>
-          </Button>
+          <Link to="/cart">
+            <Button variant="outline" size="icon" className="relative border-cyan-500/50 hover:bg-cyan-500/10">
+              <ShoppingCart className="h-5 w-5 text-cyan-400" />
+              <span className="absolute -top-2 -right-2 bg-cyan-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                0
+              </span>
+            </Button>
+          </Link>
         )}
       </div>
     </div>
