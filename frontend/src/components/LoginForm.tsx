@@ -1,4 +1,3 @@
-"use client"
 import * as React from "react"
 import { FormProgressTracker } from "@/components/common/FormProgressTracker" 
 import {
@@ -14,10 +13,10 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/hooks/useAuth"
+import { useRouter } from "@tanstack/react-router"
+
 
 export default function LoginDialogForm() {
-  const { login } = useAuth();
   
   const [loginFormState, setloginFormState] = React.useState({
     email: "",
@@ -41,25 +40,36 @@ export default function LoginDialogForm() {
     setSuccess(false);
   };
 
-  const handleSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
-    console.log('handleSubmit called');
+  const router = useRouter();
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
     setSuccess(false);
 
     try {
-      await login(loginFormState.email, loginFormState.password);
-      
+      const res = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(loginFormState),
+      });
+
+      if (!res.ok) {
+        throw new Error("Nieprawidłowy email lub hasło");
+      }
+
       setSuccess(true);
-      
+
+      await router.invalidate();
+
       setTimeout(() => {
         setOpen(false);
         setloginFormState({ email: "", password: "" });
-      }, 500);
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Nie można zalogować');
-      console.error(error);
+      }, 300);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Nie można zalogować");
     } finally {
       setIsLoading(false);
     }

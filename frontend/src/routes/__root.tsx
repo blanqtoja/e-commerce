@@ -12,12 +12,31 @@ import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
 import { AuthProvider } from '../contexts/AuthContext'
+import type { Category, Product } from '@/components/types'
+
+type RootLoaderData = {
+  user: { username: string; role?: string } | null
+  categories: Category[]
+  products: Product[]
+}
 
 interface MyRouterContext {
   queryClient: QueryClient
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  loader: async (): Promise<RootLoaderData> => {
+    const userRes = await fetch('http://localhost:3000/auth/me', { credentials: 'include' })
+    const user = userRes.ok ? await userRes.json() : null
+
+    const catRes = await fetch('http://localhost:3000/categories')
+    const categories = catRes.ok ? await catRes.json() : []
+
+    const res = await fetch('http://localhost:3000/products')
+    const products: Product[] = res.ok ? await res.json() : []
+
+    return { user, categories, products }
+  },
   head: () => ({
     meta: [
       {
