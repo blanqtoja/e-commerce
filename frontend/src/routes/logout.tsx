@@ -8,7 +8,7 @@ export const Route = createFileRoute("/logout")({
         });
 
         throw redirect({
-            to: "/login",
+            to: "/",
         });
     },
 });

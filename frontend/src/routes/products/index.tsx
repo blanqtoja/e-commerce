@@ -18,9 +18,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { NavMenu } from '@/components/NavMenu'
-import { useAuth } from '@/hooks/useAuth'
 import { Product } from '@/components/types'
 import { Badge } from "@/components/ui/badge"
+import { Route as RootRoute } from '../__root'
 
 export const Route = createFileRoute('/products/')({
   loader: async (): Promise<Product[]> => {
@@ -32,8 +32,8 @@ export const Route = createFileRoute('/products/')({
 })
 
 function ProductsComponent() {
+  const { user, categories } = RootRoute.useLoaderData()
   const allProducts = Route.useLoaderData()
-  const { isAuthenticated, user, logout, isLoading } = useAuth()
 
   // filter state
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(allProducts)
@@ -60,19 +60,11 @@ function ProductsComponent() {
     setFilteredProducts(result)
   }
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="text-white text-xl animate-pulse">Loading products...</div>
-      </div>
-    )
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
       <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
         <div className="pointer-events-auto">
-          <NavMenu />
+          <NavMenu user={user} categories={categories} />
         </div>
       </section>
 
@@ -85,16 +77,6 @@ function ProductsComponent() {
             <p className="text-slate-400 mt-2">Manage your products list in real time.</p>
           </div>
 
-          {isAuthenticated && (
-            <div className="flex items-center gap-4 bg-slate-800/40 p-2 rounded-lg border border-slate-700">
-              <span className="text-sm px-3 text-slate-300">
-                Logged in as: <b className="text-cyan-400">{user?.username}</b>
-              </span>
-              <Button onClick={logout} variant="destructive" size="sm">
-                Logout
-              </Button>
-            </div>
-          )}
         </div>
       </section>
 

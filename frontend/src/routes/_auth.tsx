@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_auth")({
     });
 
     if (!res.ok) {
-      throw redirect({ to: "/login" });
+      throw redirect({ to: "/" });
     }
 
     return res.json();
