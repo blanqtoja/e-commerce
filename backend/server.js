@@ -7,6 +7,7 @@ import geminiRouter from "./routers/geminiRoutes.js";
 import { errorHandler } from "./utils/errorHandler.js";
 import registerRoutes from "./routers/index.js";
 import {ensureAdmin} from './config/initAdmin.js';
+import cookieParser from "cookie-parser";
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ async function initializeApp() {
     app.use(cors());
     
     app.use(express.json());
+    app.use(cookieParser());
     
     registerRoutes(app);
     

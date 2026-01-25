@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { NavMenu } from "@/components/NavMenu"
+import { useRouteContext } from "@tanstack/react-router";
 
 export interface Order {
   _id: string
@@ -27,18 +28,11 @@ export interface Order {
 }
 
 
-export const Route = createFileRoute('/cart/')({
+export const Route = createFileRoute('/_auth/cart')({
   loader: async (): Promise<Order[]> => {
-    const token = localStorage.getItem('token')
-
-    if (!token) {
-      throw new Error('User not authenticated')
-    }
 
     const res = await fetch('http://localhost:3000/orders/user/not-approved', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      credentials: "include",
     })
 
     if (!res.ok) {
@@ -50,10 +44,20 @@ export const Route = createFileRoute('/cart/')({
   component: CartComponent,
 })
 
+async function logout() {
+  await fetch("http://localhost:3000/auth/logout", {
+    method: "POST",
+    credentials: "include",
+  });
+
+  window.location.href = "/login";
+}
+
+
 export function CartComponent() {
   const orders = Route.useLoaderData()
-  const { isAuthenticated, user, logout, isLoading } = useAuth()
-  
+  const user = useRouteContext({ from: "/_auth" });
+
   // Zakładamy, że bierzemy pierwsze zamówienie o statusie 'NOT_APPROVED' jako aktualny koszyk
   const activeOrder = orders[0]
 
@@ -66,14 +70,6 @@ export function CartComponent() {
     // Miejsce na Twoją logikę API (np. PATCH /orders/:id z nowym statusem)
     console.log('Approve order:', activeOrder?._id)
     alert('Order submitted for approval!')
-  }
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="text-white text-xl animate-pulse">Loading your cart...</div>
-      </div>
-    )
   }
 
   return (
@@ -93,16 +89,16 @@ export function CartComponent() {
             <p className="text-slate-400 mt-2">Review your items before final approval.</p>
           </div>
 
-          {isAuthenticated && (
-            <div className="flex items-center gap-4 bg-slate-800/40 p-2 rounded-lg border border-slate-700">
-              <span className="text-sm px-3 text-slate-300">
-                User: <b className="text-emerald-400">{user?.username}</b>
-              </span>
-              <Button onClick={logout} variant="destructive" size="sm">
-                Logout
-              </Button>
-            </div>
-          )}
+          
+          <div className="flex items-center gap-4 bg-slate-800/40 p-2 rounded-lg border border-slate-700">
+            <span className="text-sm px-3 text-slate-300">
+              User: <b className="text-emerald-400">{user?.username}</b>
+            </span>
+            <Button onClick={logout} variant="destructive" size="sm">
+              Logout
+            </Button>
+          </div>
+
         </div>
       </section>
 

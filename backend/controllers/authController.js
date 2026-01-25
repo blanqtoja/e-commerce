@@ -53,6 +53,15 @@ export const login = asyncHandler(async(req, res)=>{
     }
 
     const token = generateToken({id: user._id, email: user.email, type:user.type});
+
+    
+    res.cookie("access_token", token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 15 * 60 * 1000
+    });
+
     res.status(StatusCodes.OK).json({
         token,
         user: {
@@ -110,3 +119,13 @@ export const getClients = asyncHandler( async(req, res)=>{
     const clients = await listClients();
     res.status(StatusCodes.OK).json(clients);
 })
+
+
+export function me(req, res) {
+  res.json({ userId: req.user.userId });
+}
+
+export function logout(req, res) {
+  res.clearCookie("access_token");
+  res.sendStatus(200);
+}
