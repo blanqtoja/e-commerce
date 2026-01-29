@@ -12,9 +12,11 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { NavMenu } from "@/components/NavMenu"
-import { getCartFn, approveOrderFn } from '@/server/cart'
+import { getCartFn, approveOrderFn, updateCartItemQuantityFn, removeCartItemFn } from '@/server/cart'
 import { logoutFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
+import { Loader2, Trash2 } from 'lucide-react'
+import { CartItemQuantity } from '@/components/CartItemQuantity'
 
 export const Route = createFileRoute('/_authed/cart')({
   component: CartComponent,
@@ -58,6 +60,19 @@ function CartComponent() {
     }
   })
 
+  // update ilosci
+  const updateQuantityMutation = useMutation({
+    mutationFn: useServerFn(updateCartItemQuantityFn),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
+    onError: (err) => console.error("Błąd aktualizacji ilości", err)
+  })
+
+  // usuwanie produktu
+  const removeMutation = useMutation({
+    mutationFn: useServerFn(removeCartItemFn),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
+    onError: (err) => console.error("Błąd usuwania", err)
+  })
 
   const activeOrder = cartQuery.data?.[0] // zabezpieczenie przed wieloma koszykami - sztuczny przypadek
 
@@ -65,6 +80,21 @@ function CartComponent() {
     return acc + (item.product.price * item.amount)
   }, 0) || 0
 
+  const handleQuantityChange = (productId: string, newAmount: number) => {
+    if (newAmount < 1) return 
+    updateQuantityMutation.mutate({ data: { productId, newAmount } })
+  }
+
+  const handleQuantityUpdate = (productId: string, newAmount: number) => {
+    updateQuantityMutation.mutate({ data: { productId, newAmount } })
+  }
+
+  const handleRemove = (productId: string) => {
+    if(confirm("Czy na pewno chcesz usunąć ten produkt?")) {
+        removeMutation.mutate({ data: { productId } })
+    }
+  }
+  
   const handleApprove = () => {
     if (activeOrder?._id) {
       approveMutation.mutate({ data: { orderId: activeOrder._id } })
@@ -131,34 +161,64 @@ function CartComponent() {
                   <TableRow className="hover:bg-transparent border-slate-700">
                     <TableHead className="text-slate-300 font-bold w-[80px]">Item</TableHead>
                     <TableHead className="text-slate-300 font-bold">Product Name</TableHead>
-                    <TableHead className="text-center text-slate-300 font-bold">Quantity</TableHead>
+                    <TableHead className="text-center text-slate-300 font-bold w-[180px]">Quantity</TableHead>
                     <TableHead className="text-slate-300 font-bold">Unit Price</TableHead>
                     <TableHead className="text-right text-slate-300 font-bold">Total</TableHead>
+                    <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {activeOrder.products.map((item, index) => (
-                    <TableRow key={item._id} className="border-slate-800/50 hover:bg-slate-800/30">
+                  {activeOrder.products.map((item, index) => {
+                    const isProcessing = updateQuantityMutation.isPending || removeMutation.isPending
+                    
+                    return (
+                    <TableRow key={item._id} className="border-slate-800/50 hover:bg-slate-800/30 transition-colors">
                       <TableCell className="font-mono text-emerald-500">{index + 1}.</TableCell>
+                      
                       <TableCell>
                         <div className="font-medium text-slate-200">{item.product.name}</div>
                         <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-500 mt-1">
                           ID: {item.product._id}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-center">
-                        <span className="bg-slate-800 px-3 py-1 rounded-md border border-slate-700 text-white font-mono">
-                          {item.amount}
-                        </span>
+
+                      {/* KOLUMNA ILOŚCI */}
+                      <TableCell>
+                        <div className="flex items-center justify-center gap-2">
+                          <CartItemQuantity 
+                            itemId={item.product._id}
+                            initialAmount={item.amount}
+                            isLoading={isProcessing}
+                            onUpdate={handleQuantityUpdate}
+                          />
+                        </div>
                       </TableCell>
+
                       <TableCell className="text-slate-300">
                         {item.product.price.toLocaleString()} PLN
                       </TableCell>
+                      
                       <TableCell className="text-right font-bold text-emerald-400">
                         {(item.product.price * item.amount).toLocaleString()} PLN
                       </TableCell>
+
+                      {/* KOLUMNA USUWANIA */}
+                      <TableCell>
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="text-slate-500 hover:text-red-500 hover:bg-red-500/10"
+                            onClick={() => handleRemove(item.product._id)}
+                            disabled={isProcessing}
+                        >
+                            {removeMutation.isPending && removeMutation.variables?.data.productId === item.product._id 
+                                ? <Loader2 className="w-4 h-4 animate-spin" /> 
+                                : <Trash2 className="w-4 h-4" />
+                            }
+                        </Button>
+                      </TableCell>
                     </TableRow>
-                  ))}
+                  )})}
                 </TableBody>
               </Table>
             </div>

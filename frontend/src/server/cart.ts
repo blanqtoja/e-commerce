@@ -90,8 +90,6 @@ export const addToCartFn = createServerFn({ method: 'POST' })
     let activeOrder = activeOrders[0]
     console.log('Aktywny koszyk: ', activeOrder)
 
-    // todo: obsluzyc brak aktywnego koszyka
-    // Jeśli koszyk nie istnieje, musielibyśmy go utworzyć (POST).
     if (!activeOrder) {
       console.log('Brak koszyka')
       activeOrder = await createCartFn()
@@ -137,5 +135,80 @@ export const addToCartFn = createServerFn({ method: 'POST' })
         throw new Error(err.message || 'Nie udało się zaktualizować koszyka')
     }
 
+    return { success: true }
+  })
+
+
+// zmiana ilosc produktu
+export const updateCartItemQuantityFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({
+    productId: z.string(),
+    newAmount: z.number().min(1)
+  }))
+  .handler(async ({ data }) => {
+    const session = await useAppSession()
+    const token = session.data.authToken
+
+    const activeOrders = await getCartFn()
+    const activeOrder = activeOrders[0]
+
+    if (!activeOrder) throw new Error("Nie znaleziono koszyka")
+
+    const currentProducts = activeOrder.products
+    const itemIndex = currentProducts.findIndex(p => p.product._id === data.productId)
+
+    if (itemIndex > -1) {
+      currentProducts[itemIndex].amount = data.newAmount
+    }
+
+    const payloadProducts = currentProducts.map(p => ({
+      product: p.product._id,
+      amount: p.amount
+    }))
+
+    const res = await fetch(`http://localhost:3000/orders/id/${activeOrder._id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ products: payloadProducts })
+    })
+
+    if (!res.ok) throw new Error('Błąd aktualizacji ilości')
+    return { success: true }
+  })
+
+  // usuwanie z koszyka
+export const removeCartItemFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({
+    productId: z.string()
+  }))
+  .handler(async ({ data }) => {
+    const session = await useAppSession()
+    const token = session.data.authToken
+
+    const activeOrders = await getCartFn()
+    const activeOrder = activeOrders[0]
+
+    if (!activeOrder) throw new Error("Nie znaleziono koszyka")
+
+    const newProductsList = activeOrder.products.filter(p => p.product._id !== data.productId)
+
+    const payloadProducts = newProductsList.map(p => ({
+      product: p.product._id,
+      amount: p.amount
+    }))
+
+    const res = await fetch(`http://localhost:3000/orders/id/${activeOrder._id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ products: payloadProducts })
+    })
+
+    if (!res.ok) throw new Error('Błąd usuwania produktu')
     return { success: true }
   })
