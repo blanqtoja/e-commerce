@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { Product } from '../components/types'
 import { z } from 'zod'
+import { useAppSession } from '@/utils/session'
 
 // 2. Server Function
 export const getProductsFn = createServerFn({ method: 'GET' })
@@ -26,4 +27,46 @@ export const getProductByIdFn = createServerFn({ method: 'GET' })
     }
 
     return (await response.json()) as Product
+  })
+
+// funkcje dla admina
+const updateProductSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, "Nazwa jest wymagana"),
+  price: z.number().min(0.01, "Cena musi być dodatnia"),
+  description: z.string().optional(),
+  categories: z.array(z.string()).optional()
+})
+
+export const updateProductFn = createServerFn({ method: 'POST' }) // post jest we wraperze, w srodku put
+  .inputValidator(updateProductSchema)
+  .handler(async ({ data }) => {
+    const session = await useAppSession()
+    
+    // todo: dodac sprawdzenie czy jest adminem
+    // const isAdmin = userQuery.data?.role === 'ADMIN'
+    if (!session.data.authToken || !session.data.authToken) {
+       throw new Error("Brak autoryzacji")
+    }
+
+    const res = await fetch(`http://localhost:3000/products/id/${data.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.data.authToken}`
+      },
+      body: JSON.stringify({
+        name: data.name,
+        price: data.price,
+        description: data.description,
+        categories: data.categories
+      })
+    })
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.message || 'Nie udało się zaktualizować produktu')
+    }
+
+    return { success: true }
   })

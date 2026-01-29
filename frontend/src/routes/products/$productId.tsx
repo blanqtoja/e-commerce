@@ -12,6 +12,8 @@ import { getCategoriesFn } from '@/server/categories'
 import { addToCartFn } from '@/server/cart'
 import { useServerFn } from '@tanstack/react-start'
 
+import { EditProductDialog } from '@/components/EditProductDialog'
+
 export const Route = createFileRoute('/products/$productId')({
   component: ProductPage,
 })
@@ -82,6 +84,8 @@ function ProductPage() {
 
   const product = productQuery.data
 
+  const isAdmin = userQuery.data?.role === 'ADMIN'
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
       
@@ -103,6 +107,9 @@ function ProductPage() {
             <ArrowLeft className="w-4 h-4 mr-2" />
             Wróć do listy produktów
           </Link>
+          {isAdmin && (
+            <EditProductDialog product={product} />
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 bg-slate-900/50 border border-slate-800 rounded-3xl p-8 backdrop-blur-sm shadow-2xl">

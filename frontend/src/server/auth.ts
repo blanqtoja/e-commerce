@@ -22,33 +22,6 @@ const registerSchema = z.object({
 })
 export type RegisterInput = z.infer<typeof registerSchema>
 
-
-// export const loginFn = createServerFn({ method: 'POST' })
-//   .inputValidator((data) => loginSchema.parse(data))
-//   .handler(async ({ data }) => {
-//     const apiResponse = await fetch('http://localhost:3000/auth/login', {
-//       method: 'POST',
-//       headers: { 'Content-Type': 'application/json' },
-//       body: JSON.stringify(data),
-//     })
-
-//     if (!apiResponse.ok) {
-//       return { error: 'Incorrect data' }
-//     }
-
-//     const userData = await apiResponse.json()
-
-//     // sesja tanstack
-//     const session = await useAppSession()
-//     await session.update({
-//       userId: userData.id,
-//       email: userData.email,
-//       authToken: userData.token, //zapisujemy token
-//     })
-
-//     throw redirect({ to: '/' })
-//   })
-
 export const loginFn = createServerFn({ method: 'POST' })
   .inputValidator((data: { email: string; password: string }) => data) // (lub Zod)
   .handler(async ({ data }) => {
@@ -70,12 +43,11 @@ export const loginFn = createServerFn({ method: 'POST' })
     const session = await useAppSession()
     
     await session.update({
-      authToken: userData.accessToken || userData.token,
-      
-      email: data.email,
-  
-      userId: userData.user?.id
-    })
+       authToken: userData.token,
+       email: userData.user.email,
+       userId: userData.user.id,
+       role: userData.user.role
+     })
 
     return { success: true }
   })
@@ -87,31 +59,19 @@ export const logoutFn = createServerFn({ method: 'POST' }).handler(async () => {
 })
 
 // funkcja do sprawdzania aktualnej sesji
-// export const getCurrentUserFn = createServerFn({ method: 'GET' }).handler(async () => {
-//   const session = await useAppSession()
-//   const { userId, email } = session.data
-
-//   if (!userId || !email) {
-//     return null
-//   }
-  
-//   return { id: userId, email }
-// })
 export const getCurrentUserFn = createServerFn({ method: 'GET' }).handler(async () => {
   const session = await useAppSession()
-  const { userId, email } = session.data
-  
-  // --- DODAJ TE LOGI ---
-  console.log("--> getCurrentUserFn wywołane")
-  console.log("--> Dane w sesji:", session.data)
-  // ---------------------
+  const { userId, email, role } = session.data
+
+  console.log("Dane w sesji:", session.data)
+  console.log('role: ', role)
 
   if (!userId || !email) {
     console.log("--> Zwracam NULL (brak userId lub email)")
     return null
   }
 
-  return { id: userId, email }
+  return { id: userId, email, role }
 })
 
 
