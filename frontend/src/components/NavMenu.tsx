@@ -99,10 +99,10 @@ export function NavMenu({
             </Button>
           </>
         ) : (
-          <div>
+          <>
             <LoginDialogForm />
             <RegisterDialogForm />
-          </div>
+          </>
         )}
       </div>
     </div>
