@@ -21,25 +21,38 @@ export const getCartFn = createServerFn({ method: 'GET' }).handler(async () => {
   return (await res.json()) as Order[]
 })
 
+const approveOrderSchema = z.object({
+  orderId: z.string(),
+  email: z.string().email("Nieprawidłowy format email"),
+  phone: z.string().min(9, "Numer telefonu jest za krótki"), // Prosta walidacja
+})
+
 export const approveOrderFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ orderId: z.string() }))
+  .inputValidator(approveOrderSchema)
   .handler(async ({ data }) => {
     const session = await useAppSession()
     
+    // Wysyłamy status ORAZ nowe dane kontaktowe w jednym PATCH
     const res = await fetch(`http://localhost:3000/orders/id/${data.orderId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${session.data.authToken}`
       },
-      body: JSON.stringify({ status: 'APPROVED' })
+      body: JSON.stringify({ 
+        status: 'APPROVED',
+        email: data.email,
+        phone: data.phone
+      })
     })
 
-    if (!res.ok) throw new Error('Nie udało się zatwierdzić zamówienia')
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.message || 'Nie udało się zatwierdzić zamówienia')
+    }
     
     return { success: true }
   })
-
 
 // dodawanie przedmiotu do koszyka
 

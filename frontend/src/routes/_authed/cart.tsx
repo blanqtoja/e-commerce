@@ -17,6 +17,7 @@ import { logoutFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
 import { Loader2, Trash2 } from 'lucide-react'
 import { CartItemQuantity } from '@/components/CartItemQuantity'
+import { CheckoutDialog } from '@/components/CheckoutDialog'
 
 export const Route = createFileRoute('/_authed/cart')({
   component: CartComponent,
@@ -47,7 +48,7 @@ function CartComponent() {
       await queryClient.invalidateQueries({ queryKey: ['cart'] })
       alert('Zamówienie zostało wysłane do realizacji')
     },
-    onError: () => alert('Wystąpił błąd podczas zatwierdzania')
+    onError: (err) => alert(`Wystąpił błąd: ${err.message}`)
   })
 
   // wylogowanie
@@ -80,9 +81,16 @@ function CartComponent() {
     return acc + (item.product.price * item.amount)
   }, 0) || 0
 
-  const handleQuantityChange = (productId: string, newAmount: number) => {
-    if (newAmount < 1) return 
-    updateQuantityMutation.mutate({ data: { productId, newAmount } })
+  const handleCheckoutConfirm = (contactData: { email: string; phone: string }) => {
+    if (activeOrder?._id) {
+        approveMutation.mutate({ 
+            data: { 
+                orderId: activeOrder._id,
+                email: contactData.email,
+                phone: contactData.phone
+            } 
+        })
+    }
   }
 
   const handleQuantityUpdate = (productId: string, newAmount: number) => {
@@ -237,13 +245,18 @@ function CartComponent() {
                   </span>
                 </div>
 
-                <Button 
-                  onClick={handleApprove}
-                  disabled={approveMutation.isPending}
-                  className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-12 py-6 text-lg transition-all shadow-lg shadow-emerald-500/20"
+                <CheckoutDialog
+                    order={activeOrder}
+                    totalValue={totalCartValue}
+                    isLoading={approveMutation.isPending}
+                    onConfirm={handleCheckoutConfirm}
                 >
-                  {approveMutation.isPending ? 'Processing...' : 'Approve Order'}
-                </Button>
+                    <Button 
+                      className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-12 py-6 text-lg transition-all shadow-lg shadow-emerald-500/20"
+                    >
+                      Process Order
+                    </Button>
+                </CheckoutDialog>
               </div>
             </div>
           </div>

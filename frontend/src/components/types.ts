@@ -26,6 +26,8 @@ export interface CartItem {
 }
 
 export interface Order {
+  email: string;
+  phone: string;
   _id: string
   status: 'NOT_APPROVED' | 'APPROVED'
   products: CartItem[]
