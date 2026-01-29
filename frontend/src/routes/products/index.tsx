@@ -1,5 +1,8 @@
-import { useState, useEffect } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+
+// UI Components
 import {
   Table,
   TableBody,
@@ -17,54 +20,65 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { NavMenu } from '@/components/NavMenu'
-import { Product } from '@/components/types'
 import { Badge } from "@/components/ui/badge"
-import { Route as RootRoute } from '../__root'
+import { NavMenu } from '@/components/NavMenu'
+import { getProductsFn } from '@/server/products'
+import { getCurrentUserFn } from '@/server/auth'
+import { getCategoriesFn } from '@/server/categories'
+import type { Product } from '@/components/types' // Upewnij się, że masz ten typ
 
 export const Route = createFileRoute('/products/')({
-  loader: async (): Promise<Product[]> => {
-    const res = await fetch('http://localhost:3000/products')
-    if (!res.ok) throw new Error('Failed to fetch products')
-    return res.json()
-  },
   component: ProductsComponent,
 })
 
 function ProductsComponent() {
-  const { user, categories } = RootRoute.useLoaderData()
-  const allProducts = Route.useLoaderData()
+  const productsQuery = useQuery({
+    queryKey: ['products'],
+    queryFn: () => getProductsFn(),
+  })
 
-  // filter state
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>(allProducts)
+  const userQuery = useQuery({
+    queryKey: ['user'],
+    queryFn: () => getCurrentUserFn(),
+  })
+
+  const categoriesQuery = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => getCategoriesFn(),
+  })
+
   const [priceLimit, setPriceLimit] = useState<string>('')
   const [operator, setOperator] = useState<'above' | 'below'>('above')
 
-  // sync state with loader (if data in API changes)
-  useEffect(() => {
-    setFilteredProducts(allProducts)
-  }, [allProducts])
-
-  const handleFilter = () => {
-    if (!priceLimit || isNaN(Number(priceLimit))) {
-      setFilteredProducts(allProducts)
-      return
-    }
+  // filtrowanie
+  const allProducts = productsQuery.data || [] 
+  const filteredProducts = allProducts.filter((p: Product) => {
+    // brak limitow
+    if (!priceLimit || isNaN(Number(priceLimit))) return true
 
     const limit = Number(priceLimit)
-    const result = allProducts.filter((p) => {
-      const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price
-      return operator === 'above' ? price > limit : price < limit
-    })
+    const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price // zabezpieczenie przed stringiem z api
+    
+    return operator === 'above' ? price > limit : price < limit
+  })
 
-    setFilteredProducts(result)
+  if (productsQuery.isPending || userQuery.isPending) {
+    return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Ładowanie panelu...</div>
+  }
+
+  if (productsQuery.isError) {
+    return <div className="text-red-500 p-10">Błąd: {productsQuery.error.message}</div>
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
+      
       <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
-        <div className="pointer-events-auto">
-          <NavMenu user={user} categories={categories} />
+        <div className="pointer-events-auto w-full max-w-7xl">
+          <NavMenu 
+            user={userQuery.data ?? null} 
+            categories={categoriesQuery.data ?? []} 
+          />
         </div>
       </section>
 
@@ -76,12 +90,10 @@ function ProductsComponent() {
             </h1>
             <p className="text-slate-400 mt-2">Manage your products list in real time.</p>
           </div>
-
         </div>
       </section>
 
       <section className="py-8 px-6 max-w-7xl mx-auto">
-        {/* FILTERING BAR */}
         <div className="flex flex-wrap items-center gap-4 mb-8 p-4 bg-slate-800/30 border border-slate-700 rounded-xl backdrop-blur-sm">
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Price value</span>
@@ -108,22 +120,14 @@ function ProductsComponent() {
           </div>
 
           <Button
-            onClick={handleFilter}
-            className="mt-5 bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 transition-all shadow-lg shadow-blue-500/20"
-          >
-            Filter
-          </Button>
-
-          <Button
             variant="ghost"
-            onClick={() => { setPriceLimit(''); setFilteredProducts(allProducts); }}
+            onClick={() => setPriceLimit('')}
             className="mt-5 text-slate-400 hover:text-white"
           >
-            Reset
+            Reset Filters
           </Button>
         </div>
 
-        {/* TABLE */}
         <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
           <Table>
             <TableHeader className="bg-slate-800/50">
@@ -138,13 +142,13 @@ function ProductsComponent() {
             <TableBody>
               {filteredProducts.length > 0 ? (
                 filteredProducts.map((product, index) => (
-                  <TableRow key={product.id}>
+                  <TableRow key={product._id}>
                     <TableCell className="font-mono text-cyan-500 w-12">{index + 1}.</TableCell>
                     <TableCell>
                       <div className="font-medium text-slate-200">{product.name}</div>
-                      {/* Wyświetlanie tagów pod nazwą lub w nowej kolumnie */}
                       <div className="flex flex-wrap gap-1 mt-1">
-                        {product.categories.map((cat) => (
+                        {/* Zakładam że product.categories to tablica stringów */}
+                        {product.categories?.map((cat) => (
                           <Badge
                             key={cat}
                             variant="secondary"
@@ -164,9 +168,14 @@ function ProductsComponent() {
                       {product.description}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm" className="hover:text-cyan-400">
-                        Show
-                      </Button>
+                      <Link 
+                        to="/products/$productId" 
+                        params={{ productId: product._id }} 
+                      >
+                        <Button variant="ghost" size="sm" className="hover:text-cyan-400">
+                          Show
+                        </Button>
+                      </Link>
                     </TableCell>
                   </TableRow>
                 ))

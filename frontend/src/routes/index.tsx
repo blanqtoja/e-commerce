@@ -65,7 +65,7 @@ function App() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {productsQuery.data.map((product: Product) => (
             <ProductDialog
-              key={product.id}
+              key={product._id}
               product={product} />
           ))}
         </div>
