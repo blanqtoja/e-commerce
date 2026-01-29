@@ -1,4 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useServerFn } from '@tanstack/react-start'
 import { 
   Table, 
   TableBody, 
@@ -10,72 +12,78 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { NavMenu } from "@/components/NavMenu"
-import { useRouteContext } from "@tanstack/react-router";
+import { getCartFn, approveOrderFn } from '@/server/cart'
+import { logoutFn } from '@/server/auth'
+import { getCategoriesFn } from '@/server/categories'
 
-export interface Order {
-  _id: string
-  status: 'NOT_APPROVED'
-  products: {
-    _id: string
-    amount: number
-    product: {
-      _id: string
-      name: string
-      price: number
-    }
-  }[]
-}
-
-
-export const Route = createFileRoute('/_auth/cart')({
-  loader: async (): Promise<Order[]> => {
-
-    const res = await fetch('http://localhost:3000/orders/user/not-approved', {
-      credentials: "include",
-    })
-
-    if (!res.ok) {
-      throw new Error('Failed to fetch cart')
-    }
-
-    return res.json()
-  },
+export const Route = createFileRoute('/_authed/cart')({
   component: CartComponent,
 })
 
-async function logout() {
-  await fetch("http://localhost:3000/auth/logout", {
-    method: "POST",
-    credentials: "include",
-  });
+function CartComponent() {
+  const router = useRouter()
+  const queryClient = useQueryClient()
 
-  window.location.href = "/login";
-}
+  const { user } = Route.useRouteContext() // dane z kontekstu layoutu
+
+  const cartQuery = useQuery({
+    queryKey: ['cart'],
+    queryFn: () => getCartFn(),
+    retry: 1, 
+  })
+
+  const categoriesQuery = useQuery({ 
+    queryKey: ['categories'], 
+    queryFn: () => getCategoriesFn() 
+  })
+
+  // zatwierdzanie zamowienia
+  const approveOrderServerFn = useServerFn(approveOrderFn)
+  const approveMutation = useMutation({
+    mutationFn: approveOrderServerFn,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['cart'] })
+      alert('Zamówienie zostało wysłane do realizacji')
+    },
+    onError: () => alert('Wystąpił błąd podczas zatwierdzania')
+  })
+
+  // wylogowanie
+  const logoutServerFn = useServerFn(logoutFn)
+  const logoutMutation = useMutation({
+    mutationFn: logoutServerFn,
+    onSuccess: async () => {
+        await queryClient.invalidateQueries()
+        await router.invalidate()
+    }
+  })
 
 
-export function CartComponent() {
-  const orders = Route.useLoaderData()
-  const user = useRouteContext({ from: "/_auth" });
+  const activeOrder = cartQuery.data?.[0] // zabezpieczenie przed wieloma koszykami - sztuczny przypadek
 
-  // Zakładamy, że bierzemy pierwsze zamówienie o statusie 'NOT_APPROVED' jako aktualny koszyk
-  const activeOrder = orders[0]
-
-  // Obliczanie sumy całkowitej koszyka
   const totalCartValue = activeOrder?.products.reduce((acc, item) => {
     return acc + (item.product.price * item.amount)
   }, 0) || 0
 
-  const handleApproveOrder = async () => {
-    // Miejsce na Twoją logikę API (np. PATCH /orders/:id z nowym statusem)
-    console.log('Approve order:', activeOrder?._id)
-    alert('Order submitted for approval!')
+  const handleApprove = () => {
+    if (activeOrder?._id) {
+      approveMutation.mutate({ data: { orderId: activeOrder._id } })
+    }
+  }
+
+  if (cartQuery.isPending) {
+    return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Ładowanie koszyka...</div>
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
+      
       <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
-        <div className="pointer-events-auto">
-          <NavMenu />
+        <div className="pointer-events-auto w-full max-w-7xl">
+          <NavMenu 
+            user={user} 
+            categories={categoriesQuery.data ?? []} 
+          />
         </div>
       </section>
 
@@ -88,27 +96,35 @@ export function CartComponent() {
             <p className="text-slate-400 mt-2">Review your items before final approval.</p>
           </div>
 
-          
           <div className="flex items-center gap-4 bg-slate-800/40 p-2 rounded-lg border border-slate-700">
             <span className="text-sm px-3 text-slate-300">
-              User: <b className="text-emerald-400">{user?.username}</b>
+              User: <b className="text-emerald-400">{user.email}</b>
             </span>
-            <Button onClick={logout} variant="destructive" size="sm">
+            <Button 
+                onClick={() => logoutMutation.mutate()} 
+                disabled={logoutMutation.isPending}
+                variant="destructive" 
+                size="sm"
+            >
               Logout
             </Button>
           </div>
-
         </div>
       </section>
 
+      {/* TABELA KOSZYKA */}
       <section className="py-8 px-6 max-w-7xl mx-auto">
         {!activeOrder || activeOrder.products.length === 0 ? (
-          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-20 text-center">
-            <p className="text-slate-500 text-xl italic">Your cart is currently empty.</p>
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-20 text-center backdrop-blur-sm">
+             
+            <p className="text-slate-500 text-xl italic mt-4">Your cart is currently empty.</p>
+            <Button className="mt-6" variant="outline" onClick={() => router.navigate({ to: '/products'})}>
+                Go to Products
+            </Button>
           </div>
         ) : (
           <div className="space-y-6">
-            {/* CART TABLE */}
+            
             <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
               <Table>
                 <TableHeader className="bg-slate-800/50">
@@ -122,7 +138,7 @@ export function CartComponent() {
                 </TableHeader>
                 <TableBody>
                   {activeOrder.products.map((item, index) => (
-                    <TableRow key={item._id} className="border-slate-800/50">
+                    <TableRow key={item._id} className="border-slate-800/50 hover:bg-slate-800/30">
                       <TableCell className="font-mono text-emerald-500">{index + 1}.</TableCell>
                       <TableCell>
                         <div className="font-medium text-slate-200">{item.product.name}</div>
@@ -147,8 +163,7 @@ export function CartComponent() {
               </Table>
             </div>
 
-            {/* SUMMARY PANEL */}
-            <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center p-8 bg-slate-800/30 border border-slate-700 rounded-xl backdrop-blur-sm">
+            <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center p-8 bg-slate-800/30 border border-slate-700 rounded-xl backdrop-blur-sm shadow-xl">
               <div>
                 <h3 className="text-lg font-semibold text-slate-200">Order Summary</h3>
                 <p className="text-sm text-slate-400">Status: <span className="text-orange-400 font-mono text-xs">{activeOrder.status}</span></p>
@@ -163,10 +178,11 @@ export function CartComponent() {
                 </div>
 
                 <Button 
-                  onClick={handleApproveOrder}
+                  onClick={handleApprove}
+                  disabled={approveMutation.isPending}
                   className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-12 py-6 text-lg transition-all shadow-lg shadow-emerald-500/20"
                 >
-                  Approve Order
+                  {approveMutation.isPending ? 'Processing...' : 'Approve Order'}
                 </Button>
               </div>
             </div>

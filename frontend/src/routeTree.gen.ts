@@ -16,7 +16,7 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsIndexRouteImport } from './routes/products/index'
 import { Route as ProductsProductIdRouteImport } from './routes/products/$productId'
-import { Route as AuthCartRouteImport } from './routes/_auth/cart'
+import { Route as AuthedCartRouteImport } from './routes/_authed/cart'
 
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
@@ -52,10 +52,10 @@ const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
   path: '/products/$productId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthCartRoute = AuthCartRouteImport.update({
-  id: '/_auth/cart',
+const AuthedCartRoute = AuthedCartRouteImport.update({
+  id: '/cart',
   path: '/cart',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthedRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -63,7 +63,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/logout': typeof LogoutRoute
   '/register': typeof RegisterRoute
-  '/cart': typeof AuthCartRoute
+  '/cart': typeof AuthedCartRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products': typeof ProductsIndexRoute
 }
@@ -72,18 +72,18 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/logout': typeof LogoutRoute
   '/register': typeof RegisterRoute
-  '/cart': typeof AuthCartRoute
+  '/cart': typeof AuthedCartRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products': typeof ProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_authed': typeof AuthedRoute
+  '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/logout': typeof LogoutRoute
   '/register': typeof RegisterRoute
-  '/_auth/cart': typeof AuthCartRoute
+  '/_authed/cart': typeof AuthedCartRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products/': typeof ProductsIndexRoute
 }
@@ -113,18 +113,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/logout'
     | '/register'
-    | '/_auth/cart'
+    | '/_authed/cart'
     | '/products/$productId'
     | '/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthedRoute: typeof AuthedRoute
+  AuthedRoute: typeof AuthedRouteWithChildren
   LoginRoute: typeof LoginRoute
   LogoutRoute: typeof LogoutRoute
   RegisterRoute: typeof RegisterRoute
-  AuthCartRoute: typeof AuthCartRoute
   ProductsProductIdRoute: typeof ProductsProductIdRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
 }
@@ -180,23 +179,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_auth/cart': {
-      id: '/_auth/cart'
+    '/_authed/cart': {
+      id: '/_authed/cart'
       path: '/cart'
       fullPath: '/cart'
-      preLoaderRoute: typeof AuthCartRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthedCartRouteImport
+      parentRoute: typeof AuthedRoute
     }
   }
 }
 
+interface AuthedRouteChildren {
+  AuthedCartRoute: typeof AuthedCartRoute
+}
+
+const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedCartRoute: AuthedCartRoute,
+}
+
+const AuthedRouteWithChildren =
+  AuthedRoute._addFileChildren(AuthedRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthedRoute: AuthedRoute,
+  AuthedRoute: AuthedRouteWithChildren,
   LoginRoute: LoginRoute,
   LogoutRoute: LogoutRoute,
   RegisterRoute: RegisterRoute,
-  AuthCartRoute: AuthCartRoute,
   ProductsProductIdRoute: ProductsProductIdRoute,
   ProductsIndexRoute: ProductsIndexRoute,
 }

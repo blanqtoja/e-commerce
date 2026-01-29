@@ -23,10 +23,6 @@ export const Route = createFileRoute('/_authed')({
 
 function AuthLayout() {
   return (
-    <div className="p-2">
-      <nav>Nawigacja dla zalogowanych</nav>
-      <hr />
       <Outlet /> 
-    </div>
   )
 }
