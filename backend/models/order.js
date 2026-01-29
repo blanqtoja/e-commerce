@@ -42,7 +42,7 @@ const orderSchema = new mongoose.Schema({
     },
     phone: {
         type: String,
-        required: true,
+        required: false,
         minlength: 1,
         validate: {
             validator: isMobilePhone,

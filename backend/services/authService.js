@@ -30,3 +30,14 @@ export async function listClients() {
 
     return clients; 
 }
+
+
+export async function oneUserById(id) {
+
+  const user = await User.findById(id);
+  if (!user) {
+    throw new NotFoundError(`User ${id} not found`);
+  }
+
+  return user;
+}

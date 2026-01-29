@@ -6,7 +6,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateToken } from "../utils/jwt.js";
 import { NotFoundError } from "../utils/errors.js";
 import User from "../models/user.js";
-import { listAdmins, listClients, listUsers } from "../services/authService.js";
+import { listAdmins, listClients, listUsers, oneUserById } from "../services/authService.js";
 
 export const register = asyncHandler(async(req, res) => {
 
@@ -129,3 +129,8 @@ export function logout(req, res) {
   res.clearCookie("access_token");
   res.sendStatus(200);
 }
+
+export const getUserById = asyncHandler( async(req, res)=>{
+    const user = await oneUserById( req.params.id );
+    res.status(StatusCodes.OK).json(user);
+})
