@@ -13,8 +13,11 @@ export const getCartFn = createServerFn({ method: 'GET' }).handler(async () => {
       'Content-Type': 'application/json',
     },
   })
-
+  console.log('Cart orders status: ', res.status)
   if (!res.ok) return []
+  if(res.status == 204) return [] // jesli user nie ma zamowienia not-approved, dostajemy kod 204
+  console.log('Cart orders body: ', res.body)
+
   return (await res.json()) as Order[]
 })
 
@@ -34,5 +37,78 @@ export const approveOrderFn = createServerFn({ method: 'POST' })
 
     if (!res.ok) throw new Error('Nie udało się zatwierdzić zamówienia')
     
+    return { success: true }
+  })
+
+
+// dodawanie przedmiotu do koszyka
+
+const addToCartSchema = z.object({
+  productId: z.string(),
+  amount: z.number().min(1).default(1)
+})
+
+export const addToCartFn = createServerFn({ method: 'POST' })
+  .inputValidator(addToCartSchema)
+  .handler(async ({ data }) => {
+    const session = await useAppSession()
+    const token = session.data.authToken
+
+    if (!token) {
+      throw new Error("Musisz być zalogowany, aby dodać do koszyka")
+    }
+    console.log('Użytkownik istnieje, ma token: ', token)
+    // pobieramy aktywny koszyk
+    const activeOrders = await getCartFn() 
+    console.log('Aktywne koszyki: ', activeOrders)
+
+    let activeOrder = activeOrders[0]
+    console.log('Aktywny koszyk: ', activeOrder)
+
+    // todo: obsluzyc brak aktywnego koszyka
+    // Jeśli koszyk nie istnieje, musielibyśmy go utworzyć (POST).
+    if (!activeOrder) {
+        throw new Error("Nie znaleziono aktywnego koszyka") 
+    }
+
+    // endpoint patch nadpisuje tablice produktow, wiec musimy ja recznie zaktualizowac
+    const currentProducts = activeOrder.products
+    const existingItemIndex = currentProducts.findIndex(item => item.product._id === data.productId)
+
+    // produkt jest na liscie w koszuku, zwiekszamy ilosc
+    if (existingItemIndex > -1) {
+      currentProducts[existingItemIndex].amount += data.amount
+    } else {
+      // brak produktu na liscie
+      currentProducts.push({
+        _id: 'temp',
+        amount: data.amount,
+        product: { _id: data.productId, name: '', price: 0 } // tylko ID jest istotne dla zapisu
+      })
+    }
+
+    // payload, endpoint oczekuje tablicy obiektów { product: ID, amount: N })
+    const payloadProducts = currentProducts.map(p => ({
+      product: p.product._id, // Wyciągamy samo ID produktu
+      amount: p.amount
+    }))
+
+    // wyslanie na backend
+    const res = await fetch(`http://localhost:3000/orders/id/${activeOrder._id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        products: payloadProducts // nadpisanie produktow
+      })
+    })
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.message || 'Nie udało się zaktualizować koszyka')
+    }
+
     return { success: true }
   })
