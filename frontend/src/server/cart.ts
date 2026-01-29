@@ -23,7 +23,7 @@ export const approveOrderFn = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const session = await useAppSession()
     
-    const res = await fetch(`http://localhost:3000/orders/${data.orderId}`, {
+    const res = await fetch(`http://localhost:3000/orders/id/${data.orderId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
