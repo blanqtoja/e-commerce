@@ -6,6 +6,7 @@ import LoginDialogForm from "@/components/LoginForm"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start"
 import { logoutFn } from "@/server/auth"
+import RegisterDialogForm from "./RegisterForm"
 
 // user taki sam jak zwracany przez getCurrentUserFn
 type User = {
@@ -98,7 +99,10 @@ export function NavMenu({
             </Button>
           </>
         ) : (
-          <LoginDialogForm />
+          <div>
+            <LoginDialogForm />
+            <RegisterDialogForm />
+          </div>
         )}
       </div>
     </div>
