@@ -48,6 +48,31 @@ const addToCartSchema = z.object({
   amount: z.number().min(1).default(1)
 })
 
+//funkcja pozwalajaca na dodanie koszyka, jesli go nie ma
+export const createCartFn = createServerFn({ method: 'POST' })
+  .handler(async () => {
+    const session = await useAppSession()
+
+    const res = await fetch(`http://localhost:3000/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.data.authToken}`
+      },
+      body: JSON.stringify({
+        status: 'NOT_APPROVED',
+        username: session.data.userId,
+        email: session.data.email
+      })
+    })
+
+    console.log('Response przy tworzeniu koszyka: ', res.body)
+    if (!res.ok) throw new Error('Nie udało się utworzyć koszyka')
+    
+    return (await res.json()) as Order
+  })
+
+
 export const addToCartFn = createServerFn({ method: 'POST' })
   .inputValidator(addToCartSchema)
   .handler(async ({ data }) => {
@@ -68,7 +93,9 @@ export const addToCartFn = createServerFn({ method: 'POST' })
     // todo: obsluzyc brak aktywnego koszyka
     // Jeśli koszyk nie istnieje, musielibyśmy go utworzyć (POST).
     if (!activeOrder) {
-        throw new Error("Nie znaleziono aktywnego koszyka") 
+      console.log('Brak koszyka')
+      activeOrder = await createCartFn()
+      console.log('koszyk utworzony: ', activeOrder)
     }
 
     // endpoint patch nadpisuje tablice produktow, wiec musimy ja recznie zaktualizowac
