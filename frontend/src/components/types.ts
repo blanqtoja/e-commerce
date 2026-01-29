@@ -10,7 +10,7 @@ export interface Product {
 // TODO:
 // change Category interface for more advanced search and filtering
 export interface Category {
-  _id: string;
+  id: string;
   name: string;
   description: string;
 }

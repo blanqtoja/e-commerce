@@ -14,6 +14,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "@tanstack/react-router"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useServerFn } from "@tanstack/react-start"
+import { loginFn } from "@/server/auth"
 
 
 export default function LoginDialogForm() {
@@ -22,57 +25,46 @@ export default function LoginDialogForm() {
     email: "",
     password: "",
   });
-
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [success, setSuccess] = React.useState<boolean>(false);
+  
   const [open, setOpen] = React.useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value} = e.target;
-    
-    setloginFormState(prev => ({
-      ...prev,
-      [name]: value
-    }));
-
-    setError(null);
-    setSuccess(false);
-  };
-
   const router = useRouter();
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    setSuccess(false);
-
-    try {
-      const res = await fetch("http://localhost:3000/auth/login", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(loginFormState),
-      });
-
-      if (!res.ok) {
-        throw new Error("Nieprawidłowy email lub hasło");
+  const queryClient = useQueryClient();
+  const loginServerFn = useServerFn(loginFn);
+  
+  // mutacja zastepuje reczne stany
+  const loginMutation = useMutation({
+    mutationFn: loginServerFn,
+    onSuccess: async (result) => {
+      if (result?.error) {
+        throw new Error(result.error);
       }
 
-      setSuccess(true);
-
+      // klient jest juz nieaktualny, przeladuj
+      await queryClient.invalidateQueries({ queryKey: ['user'] });
       await router.invalidate();
 
       setTimeout(() => {
         setOpen(false);
         setloginFormState({ email: "", password: "" });
       }, 300);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Nie można zalogować");
-    } finally {
-      setIsLoading(false);
-    }
+    },
+    onError: (error) => {
+      console.error("Błąd logowania:", error);
+    } 
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value} = e.target;
+    setloginFormState(prev => ({ ...prev, [name]: value }));
+    loginMutation.reset(); // reset bledu mutacji przy pisaniu
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    
+    // logowanie funkcja serwerowa, posrednio przez tanstack
+    loginMutation.mutate({ data: loginFormState });
   };
 
   return (
@@ -94,21 +86,36 @@ export default function LoginDialogForm() {
             <div className="grid gap-4">
               <div className="grid gap-3">
                 <Label htmlFor="email-1">Email</Label>
-                <Input id="email-1" name="email" placeholder="example@example.com" type='email' onChange={handleChange} value={loginFormState.email} disabled={isLoading} />
+                <Input 
+                  id="email-1" 
+                  name="email" 
+                  placeholder="example@example.com" 
+                  type='email' 
+                  onChange={handleChange} 
+                  value={loginFormState.email} 
+                  disabled={loginMutation.isPending} 
+                />
               </div>
               <div className="grid gap-3">
                 <Label htmlFor="password-1">Password</Label>
-                <Input id="password-1" name="password" placeholder="********" type='password' onChange={handleChange} value={loginFormState.password} disabled={isLoading} />
+                <Input 
+                  id="password-1" 
+                  name="password" 
+                  placeholder="********" 
+                  type='password' 
+                  onChange={handleChange} 
+                  value={loginFormState.password} 
+                  disabled={loginMutation.isPending} 
+                />
               </div>
 
-              {/* Komunikaty zwrotne */}
-              {error && (
+              {loginMutation.isError && (
                 <div className="p-3 text-sm text-red-700 bg-red-100 rounded-md" role="alert">
-                  {error}
+                  {loginMutation.error instanceof Error ? loginMutation.error.message : "Błąd logowania"}
                 </div>
               )}
               
-              {success && (
+              {loginMutation.isSuccess && !loginMutation.error && (
                 <div className="p-3 text-sm text-green-700 bg-green-100 rounded-md" role="alert">
                   Logowanie udane!
                 </div>
@@ -119,15 +126,14 @@ export default function LoginDialogForm() {
               <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>
               </DialogClose>
-              {/* <Button type="submit">Log in</Button> */}
               <button
                   type="submit"
-                  className={`w-full p-3 rounded-md text-white font-semibold transition ${
-                    isLoading ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
+                  className={`w-full p-3 rounded-md text-white font-semibold transition flex justify-center items-center ${
+                    loginMutation.isPending ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
                   }`}
-                  disabled={isLoading}
+                  disabled={loginMutation.isPending}
                 >
-                  {isLoading ? '...' : 'Log in'}
+                  {loginMutation.isPending ? 'Logowanie...' : 'Log in'}
                 </button>
             </DialogFooter>
           </form>
