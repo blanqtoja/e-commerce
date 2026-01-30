@@ -26,9 +26,10 @@ export interface CartItem {
 }
 
 export interface Order {
+  ack_date: number;
   email: string;
   phone: string;
-  _id: string
-  status: 'NOT_APPROVED' | 'APPROVED'
-  products: CartItem[]
+  _id: string;
+  status: 'NEW' | 'APPROVED' | 'NOT_APPROVED' | 'COMPLETED' | 'CANCELED';
+  products: CartItem[];
 }

@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router"
-import { LogOut, ShoppingCart } from "lucide-react"
+import { LogOut, Package, ShoppingCart } from "lucide-react"
 import { Button } from "./ui/button"
 import { Category } from "./types"
 import LoginDialogForm from "@/components/LoginForm"
@@ -75,6 +75,12 @@ export function NavMenu({
             <span className="text-xs text-slate-500 hidden sm:inline-block mr-2">
               {user.email}
             </span>
+
+            <Link to="/orders">
+              <Button variant="ghost" size="icon" className="hover:bg-slate-800 rounded-full" title="My Orders">
+                <Package className="w-5 h-5" />
+              </Button>
+            </Link>
 
             <Link to="/cart">
               <Button variant="ghost" size="icon" className="hover:bg-slate-800 rounded-full">
