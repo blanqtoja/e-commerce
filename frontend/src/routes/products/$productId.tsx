@@ -26,7 +26,7 @@ function ProductPage() {
   const { productId } = Route.useParams() 
   const queryClient = useQueryClient()
   const router = useRouter()
-  const [amount, setAmount] = useState(1)
+  const [amount, setAmount] = useState<number | string>(1)
 
   const addToCart = useServerFn(addToCartFn)
 
@@ -58,17 +58,36 @@ function ProductPage() {
         return
     }
     
+    // zabezieczone przed wysylka stringa - jesli amount jest stringiem, to ustaw wyslac 1
+    const finalAmount = (typeof amount === 'string' || amount < 1) ? 1 : amount
+
     addToCartMutation.mutate({ 
         data: { 
             productId: productId, 
-            amount: amount
+            amount: finalAmount
         } 
     })
   }
 
+  // przy wysjciu z inputa amount, jesli jest pusty
+  const handleBlur = () => {
+    if (amount === '' || amount === 0) {
+        setAmount(1)
+    }
+  }
+
+
   const increment = () => setAmount(prev => prev + 1)
   const decrement = () => setAmount(prev => (prev > 1 ? prev - 1 : 1))
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //eliminujemy problem pustego pola
+    const value = e.target.value
+    if (value === '') {
+        setAmount('')
+        return
+    }
+    
+    // jesli w polu jest juz liczba
     const val = parseInt(e.target.value)
     if (!isNaN(val) && val >= 1) {
         setAmount(val)
@@ -185,6 +204,7 @@ function ProductPage() {
                         min="1"
                         value={amount}
                         onChange={handleInputChange}
+                        onBlur={handleBlur}
                         className="h-10 w-16 text-center bg-slate-900 border-slate-700 text-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     <Button variant="outline" size="icon" className="h-10 w-10 border-slate-700 bg-slate-800" onClick={increment}>
