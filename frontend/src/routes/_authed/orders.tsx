@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowUpDown, Calendar, Package, Info } from 'lucide-react'
-import { format } from 'date-fns' // Polecam do dat, lub użyj new Date().toLocaleDateString()
 
 import {
   Table,
@@ -19,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { NavMenu } from "@/components/NavMenu"
 
@@ -133,7 +131,6 @@ function OrdersHistoryPage() {
                 <TableHead className="w-[50px] text-slate-400">#</TableHead>
                 <TableHead className="text-slate-300 font-bold">Order ID</TableHead>
                 
-                {/* Klikalny nagłówek daty do sortowania */}
                 <TableHead className="text-slate-300 font-bold cursor-pointer hover:text-white transition-colors" onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}>
                     <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4" />
