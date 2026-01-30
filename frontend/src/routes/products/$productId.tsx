@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ShoppingCart, Check, Tag, Loader2 } from 'lucide-react'
+import { ArrowLeft, ShoppingCart, Check, Tag, Loader2, Minus, Plus } from 'lucide-react'
+import DOMPurify from "isomorphic-dompurify";
+
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { NavMenu } from '@/components/NavMenu'
+import { Input } from "@/components/ui/input"
 
 import { getProductByIdFn } from '@/server/products'
 import { getCurrentUserFn } from '@/server/auth'
@@ -22,21 +26,22 @@ function ProductPage() {
   const { productId } = Route.useParams() 
   const queryClient = useQueryClient()
   const router = useRouter()
-  
+  const [amount, setAmount] = useState(1)
+
   const addToCart = useServerFn(addToCartFn)
 
   const addToCartMutation = useMutation({
     mutationFn: addToCart,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] })
-      alert("Produkt został dodany do koszyka!") // todo: zmienic na cos ladniejszego
+      alert("Produkt został dodany do koszyka!")
+      setAmount(1)
     },
     onError: (error) => {
       console.error(error)
       alert("Błąd: " + error.message)
     }
   })
-
 
   const productQuery = useQuery({
     queryKey: ['product', productId], 
@@ -56,9 +61,18 @@ function ProductPage() {
     addToCartMutation.mutate({ 
         data: { 
             productId: productId, 
-            amount: 1 // todo: dodac mozliwosc dodania wiekszej ilosci sztuk
+            amount: amount
         } 
     })
+  }
+
+  const increment = () => setAmount(prev => prev + 1)
+  const decrement = () => setAmount(prev => (prev > 1 ? prev - 1 : 1))
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseInt(e.target.value)
+    if (!isNaN(val) && val >= 1) {
+        setAmount(val)
+    }
   }
 
   if (productQuery.isPending) {
@@ -85,6 +99,7 @@ function ProductPage() {
   const product = productQuery.data
 
   const isAdmin = userQuery.data?.role === 'ADMIN'
+  const cleanDescription = DOMPurify.sanitize(product.description);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
@@ -143,9 +158,7 @@ function ProductPage() {
                 ))}
               </div>
 
-              <p className="text-lg text-slate-400 leading-relaxed">
-                {product.description}
-              </p>
+              <div className="text-lg text-slate-400 leading-relaxed" dangerouslySetInnerHTML={{ __html: cleanDescription }}/>
             </div>
 
             <Separator className="bg-slate-800" />
@@ -159,6 +172,25 @@ function ProductPage() {
                   {/* todo: w przyszlosci pobrac info czy istnieje taki produkt na stanie - pomysl na rozwoj apki */}
                   <Check className="w-4 h-4 mr-1 text-emerald-500" /> Dostępny 
                 </span>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <span className="text-sm font-semibold text-slate-400">Ilość:</span>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" size="icon" className="h-10 w-10 border-slate-700 bg-slate-800" onClick={decrement}>
+                        <Minus className="w-4 h-4" />
+                    </Button>
+                    <Input 
+                        type="number" 
+                        min="1"
+                        value={amount}
+                        onChange={handleInputChange}
+                        className="h-10 w-16 text-center bg-slate-900 border-slate-700 text-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                    <Button variant="outline" size="icon" className="h-10 w-10 border-slate-700 bg-slate-800" onClick={increment}>
+                        <Plus className="w-4 h-4" />
+                    </Button>
+                </div>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
