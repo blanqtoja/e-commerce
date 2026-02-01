@@ -19,6 +19,7 @@ import { getCurrentUserFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
 import { Order } from '@/components/types'
 import { OrderStatusSelect } from '@/components/OrderStatusSelect'
+import { OrderDetailsDialog } from '@/components/OrderDetailsDialog'
 
 export const Route = createFileRoute('/_authed/admin/orders')({
   component: AdminOrdersPage,
@@ -156,8 +157,8 @@ function AdminOrdersPage() {
                         {order.ack_date ? new Date(order.ack_date).toLocaleDateString() : 'N/A'}
                     </TableCell>
 
-                    <TableCell className="text-slate-400 text-sm">
-                        {order.products.length} items
+                    <TableCell>
+                      <OrderDetailsDialog order={order} />
                     </TableCell>
 
                     <TableCell className="font-bold text-white">
