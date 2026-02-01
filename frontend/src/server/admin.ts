@@ -1,0 +1,50 @@
+import { createServerFn } from '@tanstack/react-start'
+import { useAppSession } from '@/utils/session'
+
+export const clearDatabaseFn = createServerFn({ method: 'POST' }).handler(async () => {
+  const session = await useAppSession()
+  
+  if (session.data.role !== 'ADMIN') {
+      throw new Error("Brak uprawnień")
+  }
+
+  const res = await fetch('http://localhost:3000/init/clear', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${session.data.authToken}`
+    }
+  })
+
+  if (!res.ok) {
+      throw new Error("Nie udało się wyczyścić bazy danych")
+  }
+
+  return { success: true }
+})
+
+export const seedDatabaseFn = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) => data) 
+  .handler(async ({ data }) => {
+    const session = await useAppSession()
+
+    if (session.data.role !== 'ADMIN') {
+        throw new Error("Brak uprawnień")
+    }
+
+    const res = await fetch('http://localhost:3000/init/seed', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.data.authToken}`
+      },
+      body: JSON.stringify(data)
+    })
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.message || "Nie udało się zaimportować danych")
+    }
+
+    return await res.json()
+  })

@@ -1,0 +1,177 @@
+import { useState } from 'react'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
+import { useServerFn } from '@tanstack/react-start'
+import { Database, Trash2, Upload, FileJson, AlertTriangle, CheckCircle } from 'lucide-react'
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { NavMenu } from "@/components/NavMenu"
+import { getCurrentUserFn } from '@/server/auth'
+import { getCategoriesFn } from '@/server/categories'
+import { clearDatabaseFn, seedDatabaseFn } from '@/server/admin'
+
+export const Route = createFileRoute('/_authed/admin/database')({
+  component: AdminDatabasePage,
+})
+
+function AdminDatabasePage() {
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const [file, setFile] = useState<File | null>(null)
+
+  const userQuery = useQuery({ queryKey: ['user'], queryFn: () => getCurrentUserFn() })
+  const categoriesQuery = useQuery({ queryKey: ['categories'], queryFn: () => getCategoriesFn() })
+
+  const clearMutation = useMutation({
+    mutationFn: useServerFn(clearDatabaseFn),
+    onSuccess: () => {
+        alert("Baza danych została wyczyszczona.")
+        queryClient.invalidateQueries()
+    },
+    onError: (err) => alert(`Błąd: ${err.message}`)
+  })
+
+  const seedMutation = useMutation({
+    mutationFn: useServerFn(seedDatabaseFn),
+    onSuccess: (data: any) => {
+        alert(`Zaimportowano:\nUsers: ${data.users}\nProducts: ${data.products}\nOrders: ${data.orders}`)
+        queryClient.invalidateQueries()
+        setFile(null)
+    },
+    onError: (err) => alert(`Błąd importu: ${err.message}`)
+  })
+
+  
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setFile(e.target.files[0])
+    }
+  }
+
+  const handleSeed = () => {
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      try {
+        const jsonContent = JSON.parse(e.target?.result as string)
+        seedMutation.mutate({ data: jsonContent })
+      } catch (error) {
+        alert("Błąd parsowania pliku JSON. Sprawdź jego format.")
+      }
+    }
+    reader.readAsText(file)
+  }
+
+  const handleClear = () => {
+      if (confirm("UWAGA! To usunie WSZYSTKIE dane. Czy na pewno?")) {
+          clearMutation.mutate()
+      }
+  }
+
+  if (userQuery.data && userQuery.data.role !== 'ADMIN') {
+      return <div className="p-10 text-center text-red-500">Access Denied</div>
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
+      
+      <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
+        <div className="pointer-events-auto w-full max-w-7xl">
+          <NavMenu 
+            user={userQuery.data ?? null} 
+            categories={categoriesQuery.data ?? []} 
+          />
+        </div>
+      </section>
+
+      <section className="relative pt-32 pb-10 px-6">
+        <div className="max-w-7xl mx-auto border-b border-slate-700/50 pb-6 flex justify-between items-end">
+            <div>
+                <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-yellow-400 to-orange-600">
+                Database Management
+                </h1>
+                <p className="text-slate-400 mt-2">Manage data seeding and clearing.</p>
+            </div>
+            <div className="bg-red-500/10 text-red-400 px-3 py-1 rounded border border-red-500/20 text-xs font-mono uppercase">
+                Danger Zone
+            </div>
+        </div>
+      </section>
+
+      <section className="py-8 px-6 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-6 backdrop-blur-sm">
+            <div className="flex items-center gap-3 mb-4">
+                <div className="p-3 bg-blue-500/10 rounded-lg text-blue-400">
+                    <Database className="w-6 h-6" />
+                </div>
+                <div>
+                    <h2 className="text-xl font-bold text-white">Import Data (Seed)</h2>
+                    <p className="text-sm text-slate-400">Load users, products, and orders from JSON.</p>
+                </div>
+            </div>
+
+            <div className="space-y-4">
+                <div className="border-2 border-dashed border-slate-700 rounded-lg p-8 flex flex-col items-center justify-center text-center hover:border-blue-500/50 transition-colors bg-slate-900/50">
+                    <FileJson className="w-10 h-10 text-slate-500 mb-2" />
+                    <Input 
+                        type="file" 
+                        accept=".json"
+                        onChange={handleFileChange}
+                        className="file:bg-blue-600 file:text-white file:border-0 file:rounded-md file:px-4 file:py-1 file:mr-4 file:hover:bg-blue-500 bg-transparent border-0 text-slate-300 w-full max-w-xs"
+                    />
+                    <p className="text-xs text-slate-500 mt-2">Select a .json file containing database structure.</p>
+                </div>
+
+                <Button 
+                    onClick={handleSeed}
+                    disabled={!file || seedMutation.isPending}
+                    className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-6"
+                >
+                    {seedMutation.isPending ? "Importing..." : (
+                        <>
+                            <Upload className="w-4 h-4 mr-2" /> Import Data
+                        </>
+                    )}
+                </Button>
+            </div>
+        </div>
+
+        <div className="bg-slate-900/50 border border-red-900/30 rounded-xl p-6 backdrop-blur-sm">
+            <div className="flex items-center gap-3 mb-4">
+                <div className="p-3 bg-red-500/10 rounded-lg text-red-400">
+                    <Trash2 className="w-6 h-6" />
+                </div>
+                <div>
+                    <h2 className="text-xl font-bold text-white">Clear Database</h2>
+                    <p className="text-sm text-slate-400">Remove all data permanently.</p>
+                </div>
+            </div>
+
+            <div className="bg-red-500/5 border border-red-500/10 rounded-lg p-4 mb-6">
+                <div className="flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-red-500 mt-0.5" />
+                    <div>
+                        <h3 className="text-red-400 font-bold text-sm">Warning</h3>
+                        <p className="text-red-300/70 text-xs mt-1">
+                            This action cannot be undone. All users, products, categories, and orders will be deleted from the database.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <Button 
+                onClick={handleClear}
+                disabled={clearMutation.isPending}
+                variant="destructive"
+                className="w-full font-bold py-6"
+            >
+                {clearMutation.isPending ? "Clearing..." : "Clear All Data"}
+            </Button>
+        </div>
+
+      </section>
+    </div>
+  )
+}

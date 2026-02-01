@@ -18,6 +18,7 @@ import { Route as ProductsProductIdRouteImport } from './routes/products/$produc
 import { Route as AuthedOrdersRouteImport } from './routes/_authed/orders'
 import { Route as AuthedCartRouteImport } from './routes/_authed/cart'
 import { Route as AuthedAdminOrdersRouteImport } from './routes/_authed/admin/orders'
+import { Route as AuthedAdminDatabaseRouteImport } from './routes/_authed/admin/database'
 
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
@@ -63,6 +64,11 @@ const AuthedAdminOrdersRoute = AuthedAdminOrdersRouteImport.update({
   path: '/admin/orders',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAdminDatabaseRoute = AuthedAdminDatabaseRouteImport.update({
+  id: '/admin/database',
+  path: '/admin/database',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof AuthedCartRoute
   '/orders': typeof AuthedOrdersRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/admin/database': typeof AuthedAdminDatabaseRoute
   '/admin/orders': typeof AuthedAdminOrdersRoute
 }
 export interface FileRoutesByTo {
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/cart': typeof AuthedCartRoute
   '/orders': typeof AuthedOrdersRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/admin/database': typeof AuthedAdminDatabaseRoute
   '/admin/orders': typeof AuthedAdminOrdersRoute
 }
 export interface FileRoutesById {
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/_authed/cart': typeof AuthedCartRoute
   '/_authed/orders': typeof AuthedOrdersRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/_authed/admin/database': typeof AuthedAdminDatabaseRoute
   '/_authed/admin/orders': typeof AuthedAdminOrdersRoute
 }
 export interface FileRouteTypes {
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/orders'
     | '/products/$productId'
+    | '/admin/database'
     | '/admin/orders'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/orders'
     | '/products/$productId'
+    | '/admin/database'
     | '/admin/orders'
   id:
     | '__root__'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/_authed/cart'
     | '/_authed/orders'
     | '/products/$productId'
+    | '/_authed/admin/database'
     | '/_authed/admin/orders'
   fileRoutesById: FileRoutesById
 }
@@ -204,18 +216,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminOrdersRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/admin/database': {
+      id: '/_authed/admin/database'
+      path: '/admin/database'
+      fullPath: '/admin/database'
+      preLoaderRoute: typeof AuthedAdminDatabaseRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
 interface AuthedRouteChildren {
   AuthedCartRoute: typeof AuthedCartRoute
   AuthedOrdersRoute: typeof AuthedOrdersRoute
+  AuthedAdminDatabaseRoute: typeof AuthedAdminDatabaseRoute
   AuthedAdminOrdersRoute: typeof AuthedAdminOrdersRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedCartRoute: AuthedCartRoute,
   AuthedOrdersRoute: AuthedOrdersRoute,
+  AuthedAdminDatabaseRoute: AuthedAdminDatabaseRoute,
   AuthedAdminOrdersRoute: AuthedAdminOrdersRoute,
 }
 

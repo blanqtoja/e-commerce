@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router"
-import { ClipboardList, LogOut, Package, ShoppingCart } from "lucide-react"
+import { ClipboardList, Database, LogOut, Package, ShoppingCart } from "lucide-react"
 import { Button } from "./ui/button"
 import { Category } from "./types"
 import LoginDialogForm from "@/components/LoginForm"
@@ -63,11 +63,19 @@ export function NavMenu({
 
 
             {isAdmin && (
-              <Link to="/admin/orders">
-                <Button variant="ghost" size="icon" className="hover:bg-slate-800 rounded-full text-red-400 hover:text-red-300" title="Manage Orders">
-                  <ClipboardList className="w-5 h-5" />
-                </Button>
-              </Link>
+              <>
+                <Link to="/admin/orders">
+                  <Button variant="ghost" size="icon" className="hover:bg-slate-800 rounded-full text-red-400 hover:text-red-300" title="Manage Orders">
+                    <ClipboardList className="w-5 h-5" />
+                  </Button>
+                </Link>
+
+                <Link to="/admin/database">
+                  <Button variant="ghost" size="icon" className="hover:bg-slate-800 rounded-full text-yellow-400 hover:text-yellow-300" title="Database Tools">
+                    <Database className="w-5 h-5" />
+                  </Button>
+                </Link>
+              </>
             )}
 
             <Link to="/orders">
