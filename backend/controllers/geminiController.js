@@ -22,7 +22,6 @@ export const postGenerate = asyncHandler(async (req, res) =>{
 
     const { name, description, price, weight, category } = product;
 
-    // todo: zmienic prompt na bardizej precyzyjny, ma zwracac caly dokumnet html, a nie tylko opis
     const prompt = `Generate only description about this product. Base on these informations:
                     name: ${name}; description: ${description}; price: ${price}; weight: ${weight}; category: ${category};
                     You have to use HTML tags with SEO requirements`;
@@ -35,10 +34,40 @@ export const postGenerate = asyncHandler(async (req, res) =>{
      
     console.log(pageContent);
     
-    // czy opis powinien byc w formie calej storny html?
     let text = pageContent.candidates[0].content.parts[0].text;
-    text = text.replace(/^```html\n/, '').replace(/\n```$/, '');
 
     console.log(text);
     res.status(StatusCodes.OK).json(text);
 })
+
+
+export const generateDescriptionFromData = asyncHandler(async (req, res) => {
+    const { name, price, weight, categories } = req.body;
+
+    if (!name) {
+        throw new Error("Product name is required to generate description");
+    }
+
+    const prompt = `Generate a compelling product description based on these details:
+    Product Name: ${name}
+    Price: ${price}
+    Weight: ${weight}
+    Categories: ${categories}
+    
+    Requirements:
+    1. Use HTML tags for formatting (e.g., <p>, <ul>, <strong>).
+    2. Focus on SEO keywords related to the product name and categories.
+    3. Make it persuasive and professional.
+    4. Do not include the <html> or <body> tags, just the content.`;
+
+    const pageContent = await generateContentGemini(prompt);
+    
+    if (pageContent === '') {
+        throw new EmptyResponse('Model returned empty response');
+    }
+     
+    let text = pageContent.candidates?.[0]?.content?.parts?.[0]?.text || "";
+
+    text = text.replace(/```html/g, '').replace(/```/g, '');
+    res.status(StatusCodes.OK).json({ description: text });
+});

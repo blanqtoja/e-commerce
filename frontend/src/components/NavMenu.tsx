@@ -1,11 +1,11 @@
 import { Link, useRouter } from "@tanstack/react-router"
-import { LogOut, ShoppingCart } from "lucide-react"
+import { ClipboardList, LogOut, Package, ShoppingCart } from "lucide-react"
 import { Button } from "./ui/button"
 import { Category } from "./types"
 import LoginDialogForm from "@/components/LoginForm"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start"
-import { logoutFn } from "@/server/auth"
+import { getCurrentUserFn, logoutFn } from "@/server/auth"
 import RegisterDialogForm from "./RegisterForm"
 
 // user taki sam jak zwracany przez getCurrentUserFn
@@ -24,6 +24,7 @@ export function NavMenu({
 
   const router = useRouter()
   const queryClient = useQueryClient()
+  const userQuery = useQuery({ queryKey: ['user'], queryFn: () => getCurrentUserFn() })
 
   const logoutServerFn = useServerFn(logoutFn)
 
@@ -42,7 +43,8 @@ export function NavMenu({
     logoutMutation.mutate()
   }
 
-  
+  const isAdmin = userQuery.data?.role === 'ADMIN'
+
   return (
     <div className="flex items-center justify-between w-full px-4">
       {/* LEFT */}
@@ -75,6 +77,21 @@ export function NavMenu({
             <span className="text-xs text-slate-500 hidden sm:inline-block mr-2">
               {user.email}
             </span>
+
+
+            {isAdmin && (
+              <Link to="/admin/orders">
+                <Button variant="ghost" size="icon" className="hover:bg-slate-800 rounded-full text-red-400 hover:text-red-300" title="Manage Orders">
+                  <ClipboardList className="w-5 h-5" />
+                </Button>
+              </Link>
+            )}
+
+            <Link to="/orders">
+              <Button variant="ghost" size="icon" className="hover:bg-slate-800 rounded-full" title="My Orders">
+                <Package className="w-5 h-5" />
+              </Button>
+            </Link>
 
             <Link to="/cart">
               <Button variant="ghost" size="icon" className="hover:bg-slate-800 rounded-full">

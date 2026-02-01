@@ -25,7 +25,8 @@ import { NavMenu } from '@/components/NavMenu'
 import { getProductsFn } from '@/server/products'
 import { getCurrentUserFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
-import type { Product } from '@/components/types' // Upewnij się, że masz ten typ
+import type { Product } from '@/components/types'
+import { AddProductDialog } from '@/components/AddProductDialog'
 
 export const Route = createFileRoute('/products/')({
   component: ProductsComponent,
@@ -70,6 +71,8 @@ function ProductsComponent() {
     return <div className="text-red-500 p-10">Błąd: {productsQuery.error.message}</div>
   }
 
+  const isAdmin = userQuery.data?.role === 'ADMIN'
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
       
@@ -90,6 +93,11 @@ function ProductsComponent() {
             </h1>
             <p className="text-slate-400 mt-2">Manage your products list in real time.</p>
           </div>
+          {isAdmin && (
+            <div className="mb-2">
+                <AddProductDialog />
+            </div>
+          )}
         </div>
       </section>
 

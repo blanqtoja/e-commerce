@@ -61,3 +61,13 @@ export async function getUserNotApprovedOrders(userId) {
   
   return orders;
 }
+
+export async function listUserHistory(userId) {
+  
+  return await Order.find({
+      username: userId, // username, to userId // todo: refactoring modelu user / order
+      status: { $ne: 'NOT_APPROVED' } // $ne = Not Equal - eliminujemy koszyki
+  })
+  .populate('products.product')
+  .sort({ ack_date: -1 });
+};

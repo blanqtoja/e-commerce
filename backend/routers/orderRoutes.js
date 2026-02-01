@@ -5,7 +5,7 @@
 // GET app_url/orders/status/id - pobranie zamówień z określonym stanem
 
 import express from 'express'
-import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder, addOpinionToOrder, getUserNotApprovedOrdersHandler } from '../controllers/orderController.js';
+import { getAllOrders, getOrdersByStatus, insertOrder, updateOrder, addOpinionToOrder, getUserNotApprovedOrdersHandler, getUserOrdersHistory } from '../controllers/orderController.js';
 import { authenticate } from '../middleware/auth.js';
 
 const orderRouter = express.Router();
@@ -15,6 +15,9 @@ orderRouter.get('/', authenticate, getAllOrders);
 
 // POST - insert order
 orderRouter.post('/', authenticate, insertOrder);
+
+// zwraca historie zamowien dla usera
+orderRouter.get('/user/history',authenticate, getUserOrdersHistory);
 
 // PATCH app_url/orders/id - zmiana stanu zamówienia o podanym identyfikatorze, dane w formacie JSON PATCH. Dopuszczalne są inne warianty, np. PUT app_url/orders/id z nowym stanem i pozostałymi parametrami zamówienia w ciele żądania.
 orderRouter.patch('/id/:id', updateOrder);

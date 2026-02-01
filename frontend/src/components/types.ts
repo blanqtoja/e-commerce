@@ -14,3 +14,22 @@ export interface Category {
   name: string;
   description: string;
 }
+
+export interface CartItem {
+  _id: string
+  amount: number
+  product: {
+    _id: string
+    name: string
+    price: number
+  }
+}
+
+export interface Order {
+  ack_date: number;
+  email: string;
+  phone: string;
+  _id: string;
+  status: 'NEW' | 'APPROVED' | 'NOT_APPROVED' | 'COMPLETED' | 'CANCELED';
+  products: CartItem[];
+}
