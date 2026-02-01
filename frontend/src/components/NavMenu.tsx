@@ -49,24 +49,7 @@ export function NavMenu({
     <div className="flex items-center justify-between w-full px-4">
       {/* LEFT */}
       <nav>
-        <Link to="/">Home</Link>
-        <Link to="/products">Products</Link>
-        <div className="hidden md:flex gap-4 text-sm font-medium text-slate-400">
-          <Link to="/products" className="hover:text-white transition-colors">
-            Wszystkie
-          </Link>
-          {categories.slice(0, 3).map((cat) => (
-            <Link 
-              key={cat.id} 
-              to="/products" 
-              search={{ category: cat.id }} // todo: mozna zmienic na slug
-              className="hover:text-white transition-colors capitalize"
-            >
-              {/* {cat.name} */}
-              X
-            </Link>
-          ))}
-        </div>
+        <Link to="/">Products</Link>
       </nav>
 
       {/* RIGHT */}

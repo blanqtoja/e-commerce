@@ -133,20 +133,6 @@ function CartComponent() {
             </h1>
             <p className="text-slate-400 mt-2">Review your items before final approval.</p>
           </div>
-
-          <div className="flex items-center gap-4 bg-slate-800/40 p-2 rounded-lg border border-slate-700">
-            <span className="text-sm px-3 text-slate-300">
-              User: <b className="text-emerald-400">{user.email}</b>
-            </span>
-            <Button 
-                onClick={() => logoutMutation.mutate()} 
-                disabled={logoutMutation.isPending}
-                variant="destructive" 
-                size="sm"
-            >
-              Logout
-            </Button>
-          </div>
         </div>
       </section>
 
@@ -156,7 +142,7 @@ function CartComponent() {
           <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-20 text-center backdrop-blur-sm">
              
             <p className="text-slate-500 text-xl italic mt-4">Your cart is currently empty.</p>
-            <Button className="mt-6" variant="outline" onClick={() => router.navigate({ to: '/products'})}>
+            <Button className="mt-6" variant="outline" onClick={() => router.navigate({ to: '/'})}>
                 Go to Products
             </Button>
           </div>
