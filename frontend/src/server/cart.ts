@@ -40,9 +40,10 @@ export const approveOrderFn = createServerFn({ method: 'POST' })
         'Authorization': `Bearer ${session.data.authToken}`
       },
       body: JSON.stringify({ 
-        status: 'APPROVED',
+        status: 'NEW',
         email: data.email,
-        phone: data.phone
+        phone: data.phone,
+        ack_date: new Date()
       })
     })
 

@@ -2,7 +2,7 @@ import Order from '../models/order.js';
 import { NotFoundError, NoContentError, BadRequestError } from '../utils/errors.js';
 
 export async function listOrders() {
-  const orders = await Order.find();
+  const orders = await Order.find().populate('products.product');
   if (orders.length === 0) {
     throw new NoContentError('No orders');
   }

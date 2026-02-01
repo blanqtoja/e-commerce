@@ -48,18 +48,30 @@ function ProductsComponent() {
 
   const [priceLimit, setPriceLimit] = useState<string>('')
   const [operator, setOperator] = useState<'above' | 'below'>('above')
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL') // Nowy stan
 
-  // filtrowanie
   const allProducts = productsQuery.data || [] 
   const filteredProducts = allProducts.filter((p: Product) => {
-    // brak limitow
+
+    if (selectedCategory !== 'ALL') {
+        if (!p.categories || !p.categories.includes(selectedCategory)) {
+            return false
+        }
+    }
+
     if (!priceLimit || isNaN(Number(priceLimit))) return true
 
     const limit = Number(priceLimit)
-    const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price // zabezpieczenie przed stringiem z api
+    const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price 
     
     return operator === 'above' ? price > limit : price < limit
   })
+
+  const resetFilters = () => {
+      setPriceLimit('')
+      setOperator('above')
+      setSelectedCategory('ALL')
+  }
 
   if (productsQuery.isPending || userQuery.isPending) {
     return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Ładowanie panelu...</div>
@@ -101,21 +113,41 @@ function ProductsComponent() {
 
       <section className="py-8 px-6 max-w-7xl mx-auto">
         <div className="flex flex-wrap items-center gap-4 mb-8 p-4 bg-slate-800/30 border border-slate-700 rounded-xl backdrop-blur-sm">
+          
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Category</span>
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-48 bg-slate-900/50 border-slate-700 text-white">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                <SelectItem value="ALL">All Categories</SelectItem>
+                {categoriesQuery.data?.map((cat: any) => (
+                    <SelectItem key={cat._id || cat.name} value={cat.name}>
+                        {cat.name}
+                    </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="w-px h-10 bg-slate-700 mx-2 hidden md:block"></div>
+
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Price value</span>
             <Input
               type="number"
-              placeholder="Enter amount..."
+              placeholder="Enter price"
               value={priceLimit}
               onChange={(e) => setPriceLimit(e.target.value)}
-              className="w-48 bg-slate-900/50 border-slate-700 text-white focus:ring-cyan-500"
+              className="w-40 bg-slate-900/50 border-slate-700 text-white focus:ring-cyan-500"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Condition</span>
             <Select onValueChange={(value: 'above' | 'below') => setOperator(value)} defaultValue="above">
-              <SelectTrigger className="w-40 bg-slate-900/50 border-slate-700 text-white">
+              <SelectTrigger className="w-32 bg-slate-900/50 border-slate-700 text-white">
                 <SelectValue placeholder="Select..." />
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-700 text-white">
@@ -127,7 +159,7 @@ function ProductsComponent() {
 
           <Button
             variant="ghost"
-            onClick={() => setPriceLimit('')}
+            onClick={resetFilters}
             className="mt-5 text-slate-400 hover:text-white"
           >
             Reset Filters

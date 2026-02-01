@@ -14,7 +14,6 @@ import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProductsIndexRouteImport } from './routes/products/index'
 import { Route as ProductsProductIdRouteImport } from './routes/products/$productId'
 import { Route as AuthedOrdersRouteImport } from './routes/_authed/orders'
 import { Route as AuthedCartRouteImport } from './routes/_authed/cart'
@@ -42,11 +41,6 @@ const AuthedRoute = AuthedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProductsIndexRoute = ProductsIndexRouteImport.update({
-  id: '/products/',
-  path: '/products/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
@@ -78,7 +72,6 @@ export interface FileRoutesByFullPath {
   '/cart': typeof AuthedCartRoute
   '/orders': typeof AuthedOrdersRoute
   '/products/$productId': typeof ProductsProductIdRoute
-  '/products': typeof ProductsIndexRoute
   '/admin/orders': typeof AuthedAdminOrdersRoute
 }
 export interface FileRoutesByTo {
@@ -89,7 +82,6 @@ export interface FileRoutesByTo {
   '/cart': typeof AuthedCartRoute
   '/orders': typeof AuthedOrdersRoute
   '/products/$productId': typeof ProductsProductIdRoute
-  '/products': typeof ProductsIndexRoute
   '/admin/orders': typeof AuthedAdminOrdersRoute
 }
 export interface FileRoutesById {
@@ -102,7 +94,6 @@ export interface FileRoutesById {
   '/_authed/cart': typeof AuthedCartRoute
   '/_authed/orders': typeof AuthedOrdersRoute
   '/products/$productId': typeof ProductsProductIdRoute
-  '/products/': typeof ProductsIndexRoute
   '/_authed/admin/orders': typeof AuthedAdminOrdersRoute
 }
 export interface FileRouteTypes {
@@ -115,7 +106,6 @@ export interface FileRouteTypes {
     | '/cart'
     | '/orders'
     | '/products/$productId'
-    | '/products'
     | '/admin/orders'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -126,7 +116,6 @@ export interface FileRouteTypes {
     | '/cart'
     | '/orders'
     | '/products/$productId'
-    | '/products'
     | '/admin/orders'
   id:
     | '__root__'
@@ -138,7 +127,6 @@ export interface FileRouteTypes {
     | '/_authed/cart'
     | '/_authed/orders'
     | '/products/$productId'
-    | '/products/'
     | '/_authed/admin/orders'
   fileRoutesById: FileRoutesById
 }
@@ -149,7 +137,6 @@ export interface RootRouteChildren {
   LogoutRoute: typeof LogoutRoute
   RegisterRoute: typeof RegisterRoute
   ProductsProductIdRoute: typeof ProductsProductIdRoute
-  ProductsIndexRoute: typeof ProductsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -187,13 +174,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/products/': {
-      id: '/products/'
-      path: '/products'
-      fullPath: '/products'
-      preLoaderRoute: typeof ProductsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products/$productId': {
@@ -249,7 +229,6 @@ const rootRouteChildren: RootRouteChildren = {
   LogoutRoute: LogoutRoute,
   RegisterRoute: RegisterRoute,
   ProductsProductIdRoute: ProductsProductIdRoute,
-  ProductsIndexRoute: ProductsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
