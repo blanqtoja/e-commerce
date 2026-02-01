@@ -1,0 +1,121 @@
+{
+  "users": [
+    {
+      "email": "admin@sklep.pl",
+      "username": "Administrator",
+      "password": "admin123",
+      "role": "ADMIN"
+    },
+    {
+      "email": "jan.kowalski@email.com",
+      "username": "JanKowalski",
+      "password": "user123",
+      "role": "CLIENT"
+    },
+    {
+      "email": "anna.nowak@email.com",
+      "username": "AnnaN",
+      "password": "user123",
+      "role": "CLIENT"
+    },
+    {
+      "email": "piotr.wisniewski@email.com",
+      "username": "PiotrW",
+      "password": "user123",
+      "role": "CLIENT"
+    }
+  ],
+  "categories": [
+    { "name": "Elektronika" },
+    { "name": "Sport" },
+    { "name": "Dom" },
+    { "name": "Ogród" },
+    { "name": "Lato" },
+    { "name": "Praca" },
+    { "name": "Premium" },
+    { "name": "Muzyka" },
+    { "name": "Gotowanie" },
+    { "name": "Promocja" },
+    { "name": "Outdoor" },
+    { "name": "Fitness" },
+    { "name": "Sport" },
+    { "name": "Siłownia" },
+    { "name": "Dom" },
+    { "name": "AGD" },
+    { "name": "Kuchnia" },
+    { "name": "Wystrój" },
+    { "name": "Wystrój" }
+  ],
+  "products": [
+    {
+      "name": "Laptop UltraBook X1",
+      "price": 4500.00,
+      "description": "<p>Super lekki i wydajny laptop do pracy i rozrywki. Wyposażony w najnowszy procesor i <strong>16GB RAM</strong>.</p>",
+      "weight": 1.2,
+      "categories": ["Elektronika", "Praca", "Premium"]
+    },
+    {
+      "name": "Słuchawki Bezprzewodowe NoiseCancel",
+      "price": 350.50,
+      "description": "<p>Słuchawki z aktywną redukcją szumów. Idealne do podróży i biura. Czas pracy na baterii: <strong>30h</strong>.</p>",
+      "weight": 0.3,
+      "categories": ["Elektronika", "Muzyka"]
+    },
+    {
+      "name": "Smartfon Galaxy Future",
+      "price": 2999.00,
+      "description": "<p>Smartfon z ekranem AMOLED i potrójnym aparatem. Rób zdjęcia jak profesjonalista.</p>",
+      "weight": 0.2,
+      "categories": ["Elektronika", "Promocja"]
+    },
+    {
+      "name": "Rower Górski MountainKing",
+      "price": 1800.00,
+      "description": "<p>Solidny rower górski na każdą trasę. Amortyzatory przednie i hamulce tarczowe.</p>",
+      "weight": 14.5,
+      "categories": ["Sport", "Outdoor", "Lato"]
+    },
+    {
+      "name": "Mata do Jogi EcoFriendly",
+      "price": 89.90,
+      "description": "<p>Antybiotykowa mata do ćwiczeń wykonana z materiałów z recyklingu.</p>",
+      "weight": 0.8,
+      "categories": ["Sport", "Fitness"]
+    },
+    {
+      "name": "Hantle Bitumiczne 2x5kg",
+      "price": 120.00,
+      "description": "<p>Zestaw hantli do domowej siłowni. Idealne do treningu siłowego.</p>",
+      "weight": 10.0,
+      "categories": ["Sport", "Siłownia"]
+    },
+    {
+      "name": "Ekspres do Kawy AromaPress",
+      "price": 650.00,
+      "description": "<p>Automatyczny ekspres ciśnieniowy. Twoja ulubiona kawa za jednym dotknięciem.</p>",
+      "weight": 4.5,
+      "categories": ["Dom", "Kuchnia", "AGD"]
+    },
+    {
+      "name": "Zestaw Poduszek Dekoracyjnych",
+      "price": 150.00,
+      "description": "<p>Komplet 4 poduszek w modnych wzorach. Odśwież wygląd swojego salonu.</p>",
+      "weight": 1.5,
+      "categories": ["Dom"]
+    },
+    {
+      "name": "Inteligentna Doniczka SmartGrow",
+      "price": 220.00,
+      "description": "<p>Doniczka z systemem samonawadniania i oświetleniem LED dla roślin.</p>",
+      "weight": 1.1,
+      "categories": ["Ogród"]
+    },
+    {
+      "name": "Grill Ogrodowy Compact",
+      "price": 399.99,
+      "description": "<p>Kompaktowy grill węglowy na kółkach. Niezbędny na letnie przyjęcia w ogrodzie.</p>",
+      "weight": 8.0,
+      "categories": ["Ogród"]
+    }
+  ]
+}

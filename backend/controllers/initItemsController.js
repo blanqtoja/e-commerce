@@ -1,9 +1,9 @@
 import { StatusCodes } from "http-status-codes";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { initItems, initProducts } from "../services/initItemsService.js";
+import { initItems, initProducts, clearDataBase } from "../services/initItemsService.js";
  
 export const initProductsFromJSON = asyncHandler( async(req, res)=>{
-    data = req.body
+    const data = req.body
 
     if (req.body.clear === 'true'){
         await clearDataBase();
@@ -16,7 +16,7 @@ export const initProductsFromJSON = asyncHandler( async(req, res)=>{
 
 
 export const initItemsFromJSON = asyncHandler( async(req, res)=>{
-    data = req.body
+    const data = req.body
 
     if (req.body.clear === 'true'){
         await clearDataBase();

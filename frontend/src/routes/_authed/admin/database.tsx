@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
-import { Database, Trash2, Upload, FileJson, AlertTriangle, CheckCircle } from 'lucide-react'
+import { Database, Trash2, Upload, FileJson, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
+import { z } from 'zod' // Import Zod
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { NavMenu } from "@/components/NavMenu"
@@ -14,10 +16,40 @@ export const Route = createFileRoute('/_authed/admin/database')({
   component: AdminDatabasePage,
 })
 
+const seedFileSchema = z.object({
+  users: z.array(z.object({
+    email: z.string().email(),
+    username: z.string().min(1),
+    password: z.string().min(1),
+    role: z.enum(['ADMIN', 'CLIENT']).optional()
+  })).optional(),
+  
+  categories: z.array(z.object({
+    name: z.string().min(1)
+  })).optional(),
+  
+  products: z.array(z.object({
+    name: z.string().min(1),
+    price: z.number().positive(),
+    description: z.string().optional(),
+    weight: z.number().positive().optional(),
+    category: z.union([z.string(), z.object({ name: z.string() })]).optional(),
+    categories: z.array(z.string()).optional()
+  })).optional(),
+  
+  orders: z.array(z.any()).optional()
+}).refine(data => {
+    return data.users?.length || data.categories?.length || data.products?.length || data.orders?.length;
+}, {
+    message: "Plik JSON musi zawierać przynajmniej jedną niepustą tablicę: users, categories, products lub orders."
+});
+
+
 function AdminDatabasePage() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [file, setFile] = useState<File | null>(null)
+  const [validationError, setValidationError] = useState<string | null>(null)
 
   const userQuery = useQuery({ queryKey: ['user'], queryFn: () => getCurrentUserFn() })
   const categoriesQuery = useQuery({ queryKey: ['categories'], queryFn: () => getCategoriesFn() })
@@ -34,15 +66,18 @@ function AdminDatabasePage() {
   const seedMutation = useMutation({
     mutationFn: useServerFn(seedDatabaseFn),
     onSuccess: (data: any) => {
-        alert(`Zaimportowano:\nUsers: ${data.users}\nProducts: ${data.products}\nOrders: ${data.orders}`)
+        alert(`Sukces! Zaimportowano:\nUsers: ${data.users || 0}\nProducts: ${data.products || 0}\nOrders: ${data.orders || 0}`)
         queryClient.invalidateQueries()
         setFile(null)
+        setValidationError(null)
+        const input = document.getElementById('file-upload') as HTMLInputElement
+        if(input) input.value = ''
     },
     onError: (err) => alert(`Błąd importu: ${err.message}`)
   })
 
-  
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setValidationError(null)
     if (e.target.files && e.target.files[0]) {
       setFile(e.target.files[0])
     }
@@ -54,10 +89,34 @@ function AdminDatabasePage() {
     const reader = new FileReader()
     reader.onload = (e) => {
       try {
-        const jsonContent = JSON.parse(e.target?.result as string)
-        seedMutation.mutate({ data: jsonContent })
+        const textContent = e.target?.result as string
+        
+
+        // walidacja struktury i schematu
+        const jsonContent = JSON.parse(textContent)
+        const validationResult = seedFileSchema.safeParse(jsonContent)
+
+        if (!validationResult.success) {
+            const errorMessages = validationResult.error.errors.map(err => {
+                const path = err.path.join('.')
+                return `- ${path}: ${err.message}`
+            }).join('\n')
+            
+            setValidationError(`Plik ma nieprawidłową strukturę:\n${errorMessages}`)
+            return
+        }
+
+        // zwalidowane, wyslij do serwera
+        setValidationError(null)
+        console.log('validation data:', validationResult.data)
+        seedMutation.mutate({'data': validationResult.data})
+
       } catch (error) {
-        alert("Błąd parsowania pliku JSON. Sprawdź jego format.")
+        if (error instanceof SyntaxError) {
+             setValidationError("Plik nie jest poprawnym formatem JSON.")
+        } else {
+             setValidationError("Wystąpił nieoczekiwany błąd podczas odczytu pliku.")
+        }
       }
     }
     reader.readAsText(file)
@@ -113,25 +172,41 @@ function AdminDatabasePage() {
             </div>
 
             <div className="space-y-4">
-                <div className="border-2 border-dashed border-slate-700 rounded-lg p-8 flex flex-col items-center justify-center text-center hover:border-blue-500/50 transition-colors bg-slate-900/50">
-                    <FileJson className="w-10 h-10 text-slate-500 mb-2" />
+                <div className={`border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center text-center transition-colors bg-slate-900/50 ${validationError ? 'border-red-500/50 bg-red-500/5' : 'border-slate-700 hover:border-blue-500/50'}`}>
+                    
+                    {validationError ? (
+                        <XCircle className="w-10 h-10 text-red-500 mb-2" />
+                    ) : (
+                        <FileJson className="w-10 h-10 text-slate-500 mb-2" />
+                    )}
+
                     <Input 
+                        id="file-upload"
                         type="file" 
                         accept=".json"
                         onChange={handleFileChange}
                         className="file:bg-blue-600 file:text-white file:border-0 file:rounded-md file:px-4 file:py-1 file:mr-4 file:hover:bg-blue-500 bg-transparent border-0 text-slate-300 w-full max-w-xs"
                     />
-                    <p className="text-xs text-slate-500 mt-2">Select a .json file containing database structure.</p>
+                    
+                    {validationError ? (
+                        <div className="mt-4 text-left w-full bg-red-950/30 p-2 rounded border border-red-500/20">
+                            <p className="text-xs font-bold text-red-400 mb-1">Validation Error:</p>
+                            <pre className="text-[10px] text-red-300 whitespace-pre-wrap font-mono">{validationError}</pre>
+                        </div>
+                    ) : (
+                        <p className="text-xs text-slate-500 mt-2">Select a valid .json file.</p>
+                    )}
                 </div>
 
                 <Button 
                     onClick={handleSeed}
-                    disabled={!file || seedMutation.isPending}
-                    className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-6"
+                    disabled={!file || seedMutation.isPending || !!validationError}
+                    className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-6 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    {seedMutation.isPending ? "Importing..." : (
+                    {seedMutation.isPending ? "Validating & Importing..." : (
                         <>
-                            <Upload className="w-4 h-4 mr-2" /> Import Data
+                            <Upload className="w-4 h-4 mr-2" /> 
+                            Validate & Import Data
                         </>
                     )}
                 </Button>
