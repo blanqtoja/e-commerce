@@ -35,7 +35,7 @@ function ProductPage() {
     mutationFn: addToCart,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] })
-      toast.success("Produkt został dodany do koszyka!")
+      toast.success("The product has been added to your cart!")
       setAmount(1)
     },
     onError: (error) => {
@@ -55,7 +55,7 @@ function ProductPage() {
 
   const handleAddToCart = () => {
     if (!userQuery.data) {
-        toast.error("Musisz być zalogowany!")
+        toast.error("You must be logged in!")
         return
     }
     
@@ -99,7 +99,7 @@ function ProductPage() {
     return (
       <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-slate-300 gap-4">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500"></div>
-        <p>Ładowanie szczegółów produktu...</p>
+        <p>Loading</p>
       </div>
     )
   }
@@ -107,10 +107,10 @@ function ProductPage() {
   if (productQuery.isError) {
     return (
       <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white gap-4">
-        <h2 className="text-2xl font-bold text-red-500">Błąd</h2>
-        <p className="text-slate-400">Nie udało się znaleźć produktu.</p>
+        <h2 className="text-2xl font-bold text-red-500">Error</h2>
+        <p className="text-slate-400">Product not found</p>
         <Link to="/">
-          <Button variant="outline">Wróć do listy</Button>
+          <Button variant="outline">Return to products</Button>
         </Link>
       </div>
     )
@@ -124,7 +124,7 @@ function ProductPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
       
-      {/* NAV MENU */}
+      {/* menu */}
       <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
         <div className="pointer-events-auto w-full max-w-7xl">
           <NavMenu 
@@ -134,13 +134,13 @@ function ProductPage() {
         </div>
       </section>
 
-      {/* CONTENT */}
+      {/* content produktow */}
       <section className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
         
         <div className="mb-8">
           <Link to="/" className="inline-flex items-center text-slate-400 hover:text-cyan-400 transition-colors">
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Wróć do listy produktów
+            Return to products
           </Link>
           {isAdmin && (
             <EditProductDialog product={product} />
@@ -224,24 +224,18 @@ function ProductPage() {
                   {addToCartMutation.isPending ? (
                       <>
                         <Loader2 className="w-5 h-5 mr-2 animate-spin" /> 
-                        Dodawanie...
+                        Adding
                       </>
                   ) : (
                       <>
                         <ShoppingCart className="w-5 h-5 mr-2" />
-                        Dodaj do koszyka
+                        Add to cart
                       </>
                   )}
                 </Button>
                 
               </div>
             </div>
-          
-          {/* 
-            <div className="bg-slate-800/30 rounded-xl p-4 text-sm text-slate-400 border border-slate-700/50">
-              <p>Darmowa dostawa od ...</p>
-            </div> */}
-
           </div>
         </div>
       </section>

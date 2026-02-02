@@ -76,7 +76,7 @@ function AdminOrdersPage() {
     return order.products.reduce((acc, item) => acc + (item.product.price * item.amount), 0)
   }
 
-  if (ordersQuery.isPending) return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Loading Admin Panel...</div>
+  if (ordersQuery.isPending) return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Loading Admin Panel</div>
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
@@ -106,7 +106,6 @@ function AdminOrdersPage() {
 
       <section className="py-8 px-6 max-w-7xl mx-auto">
         
-        {/* Pasek narzędzi */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-slate-800/30 p-4 rounded-xl border border-slate-700">
             <div className="flex items-center gap-3 w-full md:w-auto">
                 <span className="text-sm font-semibold text-slate-400">Search:</span>
@@ -122,7 +121,6 @@ function AdminOrdersPage() {
             </div>
         </div>
 
-        {/* Tabela */}
         <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
           <Table>
             <TableHeader className="bg-slate-800/50">
@@ -138,7 +136,6 @@ function AdminOrdersPage() {
                 
                 <TableHead className="text-slate-300 font-bold">Items</TableHead>
                 <TableHead className="text-slate-300 font-bold">Total</TableHead>
-                {/* ZMIANA: Kolumna Status jest teraz "Action" */}
                 <TableHead className="text-right text-slate-300 font-bold w-[180px]">Change Status</TableHead>
               </TableRow>
             </TableHeader>
@@ -166,7 +163,6 @@ function AdminOrdersPage() {
                     </TableCell>
 
                     <TableCell className="text-right">
-                        {/* TU UŻYWAMY NASZEGO INTELIGENTNEGO SELECTA */}
                         <div className="flex justify-end">
                             <OrderStatusSelect 
                                 orderId={order._id} 

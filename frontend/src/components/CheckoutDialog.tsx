@@ -20,7 +20,7 @@ interface CheckoutDialogProps {
   totalValue: number
   isLoading: boolean
   onConfirm: (data: { email: string; phone: string }) => void
-  children: React.ReactNode // dzieki - przyciski
+  children: React.ReactNode // dzieci - przyciski
 }
 
 export function CheckoutDialog({ 

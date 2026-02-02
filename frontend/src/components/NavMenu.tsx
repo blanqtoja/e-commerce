@@ -5,8 +5,7 @@ import {
   LogOut,
   Package,
   ShoppingCart,
-  Store,
-  User as UserIcon
+  Store
 } from "lucide-react"
 import { Button } from "./ui/button"
 import { Category } from "./types"
@@ -15,13 +14,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start"
 import { getCurrentUserFn, logoutFn } from "@/server/auth"
 import RegisterDialogForm from "./RegisterForm"
-import { Separator } from "@/components/ui/separator" // Zakładam, że masz ten komponent, jeśli nie - użyj zwykłego div
 
-// Definicja typu User
 type User = {
   id: string
   email: string
-  role?: string // Dodano role do typu, bo używasz go w kodzie
+  role?: string
 }
 
 export function NavMenu({
@@ -35,11 +32,10 @@ export function NavMenu({
   const router = useRouter()
   const queryClient = useQueryClient()
 
-  // Pobieramy usera z cache (lub serwera), aby mieć pewność co do roli
   const userQuery = useQuery({
     queryKey: ['user'],
     queryFn: () => getCurrentUserFn(),
-    initialData: user // Używamy propsa jako dane startowe
+    initialData: user
   })
 
   const currentUser = userQuery.data || user
@@ -96,7 +92,6 @@ export function NavMenu({
               </div>
             )}
 
-            {/* Sekcja Klienta */}
             <div className="flex items-center gap-2">
               <Link to="/orders">
                 <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full hover:bg-slate-800 text-slate-300 hover:text-white" title="My Orders">
@@ -111,7 +106,6 @@ export function NavMenu({
               </Link>
             </div>
 
-            {/* Profil i Wylogowanie */}
             <div className="flex items-center gap-3 pl-3 border-l border-slate-700/50 ml-1">
               <div className="hidden lg:flex flex-col items-end">
                 <span className="text-xs font-medium text-slate-200 leading-none">

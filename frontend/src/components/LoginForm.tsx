@@ -141,7 +141,7 @@ export default function LoginDialogForm() {
               {loginMutation.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Logging in...
+                  Logging in
                 </>
               ) : (
                 'Log in'

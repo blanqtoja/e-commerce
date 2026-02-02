@@ -3,7 +3,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import { Database, Trash2, Upload, FileJson, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
-import { z } from 'zod' // Import Zod
+import { z } from 'zod'
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -43,7 +43,7 @@ const seedFileSchema = z.object({
 }).refine(data => {
     return data.users?.length || data.categories?.length || data.products?.length || data.orders?.length;
 }, {
-    message: "Plik JSON musi zawierać przynajmniej jedną niepustą tablicę: users, categories, products lub orders."
+    message: "The JSON file must contain at least one non-empty array: users, categories, products, or orders"
 });
 
 
@@ -59,7 +59,7 @@ function AdminDatabasePage() {
   const clearMutation = useMutation({
     mutationFn: useServerFn(clearDatabaseFn),
     onSuccess: () => {
-        toast.success("Baza danych została wyczyszczona.")
+        toast.success("The database has been cleared")
         queryClient.invalidateQueries()
     },
     onError: (err) => toast.error(`Błąd: ${err.message}`)
@@ -68,14 +68,14 @@ function AdminDatabasePage() {
   const seedMutation = useMutation({
     mutationFn: useServerFn(seedDatabaseFn),
     onSuccess: (data: any) => {
-        toast.success(`Zaimportowano:\nUsers: ${data.users || 0}\nProducts: ${data.products || 0}\nOrders: ${data.orders || 0}`)
+        toast.success(`Imported:\nUsers: ${data.users || 0}\nProducts: ${data.products || 0}\nOrders: ${data.orders || 0}`)
         queryClient.invalidateQueries()
         setFile(null)
         setValidationError(null)
         const input = document.getElementById('file-upload') as HTMLInputElement
         if(input) input.value = ''
     },
-    onError: (err) => toast.error(`Błąd importu: ${err.message}`)
+    onError: (err) => toast.error(`Import error: ${err.message}`)
   })
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -104,30 +104,24 @@ function AdminDatabasePage() {
                 return `- ${path}: ${err.message}`
             }).join('\n')
             
-            setValidationError(`Plik ma nieprawidłową strukturę:\n${errorMessages}`)
+            setValidationError(`The file has an incorrect structure:\n${errorMessages}`)
             return
         }
 
         // zwalidowane, wyslij do serwera
         setValidationError(null)
-        console.log('validation data:', validationResult.data)
+        console.log('validated data:', validationResult.data)
         seedMutation.mutate({'data': validationResult.data})
 
       } catch (error) {
         if (error instanceof SyntaxError) {
-             setValidationError("Plik nie jest poprawnym formatem JSON.")
+             setValidationError("The file is not a valid JSON format")
         } else {
-             setValidationError("Wystąpił nieoczekiwany błąd podczas odczytu pliku.")
+             setValidationError("An unexpected error occurred while reading the file")
         }
       }
     }
     reader.readAsText(file)
-  }
-
-  const handleClear = () => {
-      if (confirm("UWAGA! To usunie WSZYSTKIE dane. Czy na pewno?")) {
-          clearMutation.mutate()
-      }
   }
 
   if (userQuery.data && userQuery.data.role !== 'ADMIN') {
@@ -196,7 +190,7 @@ function AdminDatabasePage() {
                             <pre className="text-[10px] text-red-300 whitespace-pre-wrap font-mono">{validationError}</pre>
                         </div>
                     ) : (
-                        <p className="text-xs text-slate-500 mt-2">Select a valid .json file.</p>
+                        <p className="text-xs text-slate-500 mt-2">Select a valid JSON file</p>
                     )}
                 </div>
 
@@ -222,7 +216,7 @@ function AdminDatabasePage() {
                 </div>
                 <div>
                     <h2 className="text-xl font-bold text-white">Clear Database</h2>
-                    <p className="text-sm text-slate-400">Remove all data permanently.</p>
+                    <p className="text-sm text-slate-400">Remove all data permanently</p>
                 </div>
             </div>
 
@@ -253,24 +247,24 @@ function AdminDatabasePage() {
                     <AlertDialogHeader>
                     <AlertDialogTitle className="text-red-500 flex items-center gap-2">
                         <AlertTriangle className="w-5 h-5" />
-                        Czy na pewno?
+                        Are you sure?
                     </AlertDialogTitle>
                     <AlertDialogDescription className="text-slate-400">
-                        Ta operacja jest nieodwracalna. Spowoduje ona trwałę usunięcie 
-                        <strong> wszystkich </strong> użytkowników, produktów i zamówień z bazy danych.
+                        This operation is irreversible. It will permanently delete
+                        <strong> all </strong> products, and orders from the database.
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     
                     <AlertDialogFooter>
                     <AlertDialogCancel className="bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white">
-                        Anuluj
+                        Cancel
                     </AlertDialogCancel>
                     
                     <AlertDialogAction 
                         onClick={() => clearMutation.mutate()} 
                         className="bg-red-600 hover:bg-red-700 text-white border-0"
                     >
-                        Tak, usuń wszystko
+                        Yes, delete everything
                     </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
