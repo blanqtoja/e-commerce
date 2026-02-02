@@ -108,7 +108,7 @@ function ProductPage() {
       <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white gap-4">
         <h2 className="text-2xl font-bold text-red-500">Błąd</h2>
         <p className="text-slate-400">Nie udało się znaleźć produktu.</p>
-        <Link to="/products">
+        <Link to="/">
           <Button variant="outline">Wróć do listy</Button>
         </Link>
       </div>
@@ -137,7 +137,7 @@ function ProductPage() {
       <section className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
         
         <div className="mb-8">
-          <Link to="/products" className="inline-flex items-center text-slate-400 hover:text-cyan-400 transition-colors">
+          <Link to="/" className="inline-flex items-center text-slate-400 hover:text-cyan-400 transition-colors">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Wróć do listy produktów
           </Link>

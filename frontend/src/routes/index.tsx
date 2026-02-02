@@ -25,6 +25,7 @@ import { getCurrentUserFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
 import type { Product } from '@/components/types'
 import { AddProductDialog } from '@/components/AddProductDialog'
+import DOMPurify from "isomorphic-dompurify";
 
 export const Route = createFileRoute('/')({
   component: ProductsComponent,
@@ -201,8 +202,11 @@ function ProductsComponent() {
                         {product.price} PLN
                       </span>
                     </TableCell>
-                    <TableCell className="text-slate-400 max-w-xs truncate">
-                      {product.description}
+                    <TableCell className="max-w-xs py-4">
+                      <div 
+                        className="text-sm text-slate-400 line-clamp-2 overflow-hidden text-ellipsis"
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(product.description) }}
+                      />
                     </TableCell>
                     <TableCell className="text-right">
                       <Link 
