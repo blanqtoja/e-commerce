@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select"
 import { updateOrderStatusFn } from "@/server/orders"
 import { Badge } from "@/components/ui/badge"
+import { toast } from "sonner"
 
 interface OrderStatusSelectProps {
   orderId: string
@@ -26,9 +27,9 @@ export function OrderStatusSelect({ orderId, currentStatus }: OrderStatusSelectP
     mutationFn: updateStatus,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] })
-      alert("Status zaktualizowany") 
+      toast.success("Status zaktualizowany") 
     },
-    onError: (err) => alert(`Błąd: ${err.message}`)
+    onError: (err) => toast.error(`Błąd: ${err.message}`)
   })
 
   // logika biznesowa, to samo co w backend

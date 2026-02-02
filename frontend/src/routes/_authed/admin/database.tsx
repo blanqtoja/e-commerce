@@ -11,6 +11,7 @@ import { NavMenu } from "@/components/NavMenu"
 import { getCurrentUserFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
 import { clearDatabaseFn, seedDatabaseFn } from '@/server/admin'
+import { toast } from 'sonner'
 
 export const Route = createFileRoute('/_authed/admin/database')({
   component: AdminDatabasePage,
@@ -57,23 +58,23 @@ function AdminDatabasePage() {
   const clearMutation = useMutation({
     mutationFn: useServerFn(clearDatabaseFn),
     onSuccess: () => {
-        alert("Baza danych została wyczyszczona.")
+        toast.success("Baza danych została wyczyszczona.")
         queryClient.invalidateQueries()
     },
-    onError: (err) => alert(`Błąd: ${err.message}`)
+    onError: (err) => toast.error(`Błąd: ${err.message}`)
   })
 
   const seedMutation = useMutation({
     mutationFn: useServerFn(seedDatabaseFn),
     onSuccess: (data: any) => {
-        alert(`Sukces! Zaimportowano:\nUsers: ${data.users || 0}\nProducts: ${data.products || 0}\nOrders: ${data.orders || 0}`)
+        toast.success(`Zaimportowano:\nUsers: ${data.users || 0}\nProducts: ${data.products || 0}\nOrders: ${data.orders || 0}`)
         queryClient.invalidateQueries()
         setFile(null)
         setValidationError(null)
         const input = document.getElementById('file-upload') as HTMLInputElement
         if(input) input.value = ''
     },
-    onError: (err) => alert(`Błąd importu: ${err.message}`)
+    onError: (err) => toast.error(`Błąd importu: ${err.message}`)
   })
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

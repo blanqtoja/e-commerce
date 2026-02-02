@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { addProductFn, generateDescriptionFn } from "@/server/products"
 import { getCategoriesFn } from "@/server/categories"
+import { toast } from "sonner"
 
 export function AddProductDialog() {
   const [open, setOpen] = useState(false)
@@ -53,13 +54,13 @@ export function AddProductDialog() {
       await queryClient.invalidateQueries({ queryKey: ['products'] })
       await queryClient.invalidateQueries({ queryKey: ['categories'] })
       
-      alert("Produkt został dodany pomyślnie!")
+      toast.success("Produkt został dodany pomyślnie!")
       setOpen(false)
       setFormData({ name: "", price: "", weight: "", description: "" })
       setSelectedCategories([])
       setNewCategoryInput("")
     },
-    onError: (err) => alert(`Błąd: ${err.message}`)
+    onError: (err) => toast.error(`Błąd: ${err.message}`)
   })
 
   const generateDescription = useServerFn(generateDescriptionFn)
@@ -69,7 +70,7 @@ export function AddProductDialog() {
     onSuccess: (generatedText) => {
       setFormData(prev => ({ ...prev, description: generatedText }))
     },
-    onError: (err) => alert(`Błąd AI: ${err.message}`)
+    onError: (err) => toast.error(`Błąd AI: ${err.message}`)
   })
 
   const handleSelectCategory = (value: string) => {
@@ -109,7 +110,7 @@ export function AddProductDialog() {
 
   const handleGenerateClick = () => {
     if (!formData.name) {
-      alert("Wpisz przynajmniej nazwę produktu, aby wygenerować opis.")
+      toast.error("Wpisz przynajmniej nazwę produktu, aby wygenerować opis.")
       return
     }
 
@@ -127,7 +128,7 @@ export function AddProductDialog() {
     e.preventDefault()
     
     if (selectedCategories.length === 0) {
-        alert("Wybierz przynajmniej jedną kategorię.")
+        toast.error("Wybierz przynajmniej jedną kategorię.")
         return
     }
 

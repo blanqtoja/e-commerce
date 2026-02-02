@@ -18,6 +18,7 @@ import { getCategoriesFn } from '@/server/categories'
 import { Loader2, Trash2 } from 'lucide-react'
 import { CartItemQuantity } from '@/components/CartItemQuantity'
 import { CheckoutDialog } from '@/components/CheckoutDialog'
+import { toast } from 'sonner'
 
 export const Route = createFileRoute('/_authed/cart')({
   component: CartComponent,
@@ -46,9 +47,9 @@ function CartComponent() {
     mutationFn: approveOrderServerFn,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['cart'] })
-      alert('Zamówienie zostało wysłane do realizacji')
+      toast.success('Zamówienie zostało wysłane do realizacji')
     },
-    onError: (err) => alert(`Wystąpił błąd: ${err.message}`)
+    onError: (err) => toast.error(`Wystąpił błąd: ${err.message}`)
   })
 
   // wylogowanie

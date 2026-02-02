@@ -17,6 +17,7 @@ import { addToCartFn } from '@/server/cart'
 import { useServerFn } from '@tanstack/react-start'
 
 import { EditProductDialog } from '@/components/EditProductDialog'
+import { toast } from 'sonner';
 
 export const Route = createFileRoute('/products/$productId')({
   component: ProductPage,
@@ -34,12 +35,12 @@ function ProductPage() {
     mutationFn: addToCart,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] })
-      alert("Produkt został dodany do koszyka!")
+      toast.success("Produkt został dodany do koszyka!")
       setAmount(1)
     },
     onError: (error) => {
       console.error(error)
-      alert("Błąd: " + error.message)
+      toast.error("Błąd: " + error.message)
     }
   })
 
@@ -54,7 +55,7 @@ function ProductPage() {
 
   const handleAddToCart = () => {
     if (!userQuery.data) {
-        alert("Musisz być zalogowany!") // todo: zrobic ladniejszy notification
+        toast.error("Musisz być zalogowany!")
         return
     }
     

@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { updateProductFn, generateDescriptionFn } from "@/server/products"
 import { Product } from "@/components/types"
+import { toast } from "sonner"
 
 interface EditProductDialogProps {
   product: Product
@@ -43,10 +44,10 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
       await queryClient.invalidateQueries({ queryKey: ['product', product._id] })
       await queryClient.invalidateQueries({ queryKey: ['products'] })
       
-      alert("Produkt zaktualizowany!")
+      toast.success("Produkt zaktualizowany!")
       setOpen(false)
     },
-    onError: (err) => alert(`Błąd: ${err.message}`)
+    onError: (err) => toast.error(`Błąd: ${err.message}`)
   })
 
   const generateDescription = useServerFn(generateDescriptionFn)
@@ -55,12 +56,12 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
     onSuccess: (generatedText) => {
     setFormData(prev => ({ ...prev, description: generatedText }))
     },
-    onError: (err) => alert(`Błąd AI: ${err.message}`)
+    onError: (err) => toast.error(`Błąd AI: ${err.message}`)
   })
 
   const handleGenerateClick = () => {
     if (!formData.name) {
-      alert("Nazwa produktu jest wymagana do wygenerowania opisu.")
+      toast.error("Nazwa produktu jest wymagana do wygenerowania opisu.")
       return
     }
 

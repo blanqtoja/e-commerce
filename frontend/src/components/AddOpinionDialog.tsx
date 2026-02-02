@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { addOpinionFn } from "@/server/orders"
+import { toast } from "sonner"
 
 interface AddOpinionDialogProps {
   orderId: string
@@ -33,18 +34,18 @@ export function AddOpinionDialog({ orderId }: AddOpinionDialogProps) {
   const mutation = useMutation({
     mutationFn: addOpinion,
     onSuccess: () => {
-      alert("Dziękujemy za opinię!")
+      toast.success("Dziękujemy za opinię!")
       setOpen(false)
       setText("")
       setStars(5)
       queryClient.invalidateQueries({ queryKey: ['orders-history'] })
     },
-    onError: (err) => alert(`Błąd: ${err.message}`)
+    onError: (err) => toast.error(`Błąd: ${err.message}`)
   })
 
   const handleSubmit = () => {
     if (!text.trim()) {
-        alert("Wpisz treść opinii")
+        toast.error("Wpisz treść opinii")
         return
     }
     mutation.mutate({ data: { orderId, text, stars } })

@@ -11,6 +11,7 @@ import appCss from '../styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { getCurrentUserFn } from '@/server/auth'
+import { Toaster } from 'sonner'
 
 type User = {
   id: string
@@ -60,17 +61,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         
         {children}
-
-        <TanStackDevtools
-          config={{ position: 'bottom-right' }}
-          plugins={[
-            {
-              name: 'Tanstack Router',
-              render: <TanStackRouterDevtoolsPanel />,
-            },
-            TanStackQueryDevtools,
-          ]}
-        />
+        <Toaster position="bottom-right" />
         <Scripts />
       </body>
     </html>
