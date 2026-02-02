@@ -58,7 +58,8 @@ export const generateDescriptionFromData = asyncHandler(async (req, res) => {
     1. Use HTML tags for formatting (e.g., <p>, <ul>, <strong>).
     2. Focus on SEO keywords related to the product name and categories.
     3. Make it persuasive and professional.
-    4. Do not include the <html> or <body> tags, just the content.`;
+    4. Do not include the <html> or <body> tags, just the content.
+    5. Limit description to 10 sentences.`;
 
     const pageContent = await generateContentGemini(prompt);
     
