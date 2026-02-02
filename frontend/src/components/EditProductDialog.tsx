@@ -2,8 +2,7 @@ import { useState } from "react"
 import { useRouter } from "@tanstack/react-router"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start"
-import { Pencil, Loader2, Save } from "lucide-react"
-
+import { Pencil, Loader2, Save, Sparkles } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -17,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { updateProductFn } from "@/server/products"
+import { updateProductFn, generateDescriptionFn } from "@/server/products"
 import { Product } from "@/components/types"
 
 interface EditProductDialogProps {
@@ -49,6 +48,30 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
     },
     onError: (err) => alert(`Błąd: ${err.message}`)
   })
+
+  const generateDescription = useServerFn(generateDescriptionFn)
+  const generateMutation = useMutation({
+    mutationFn: generateDescription,
+    onSuccess: (generatedText) => {
+    setFormData(prev => ({ ...prev, description: generatedText }))
+    },
+    onError: (err) => alert(`Błąd AI: ${err.message}`)
+  })
+
+  const handleGenerateClick = () => {
+    if (!formData.name) {
+      alert("Nazwa produktu jest wymagana do wygenerowania opisu.")
+      return
+    }
+
+    generateMutation.mutate({
+      data: {
+        name: formData.name,
+        price: formData.price,
+        categories: formData.categories
+      }
+    })
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -88,7 +111,6 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
           </DialogHeader>
           
           <div className="grid gap-4 py-4">
-            {/* Nazwa */}
             <div className="grid gap-2">
               <Label htmlFor="name">Nazwa produktu</Label>
               <Input
@@ -99,7 +121,6 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
               />
             </div>
 
-            {/* Cena */}
             <div className="grid gap-2">
               <Label htmlFor="price">Cena (PLN)</Label>
               <Input
@@ -113,15 +134,37 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
               />
             </div>
 
-            {/* Opis */}
             <div className="grid gap-2">
-              <Label htmlFor="description">Opis</Label>
+              <div className="flex justify-between items-center">
+                <Label htmlFor="edit-description">Opis</Label>
+                <Button 
+                    type="button" 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={handleGenerateClick}
+                    disabled={generateMutation.isPending || !formData.name}
+                    className="h-6 text-xs text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
+                >
+                    {generateMutation.isPending ? (
+                        <>
+                            <Loader2 className="w-3 h-3 mr-1 animate-spin" /> 
+                            Generowanie...
+                        </>
+                    ) : (
+                        <>
+                            <Sparkles className="w-3 h-3 mr-1" /> 
+                            Generuj z AI
+                        </>
+                    )}
+                </Button>
+              </div>
+
               <Textarea
-                id="description"
-                rows={4}
+                id="edit-description"
+                rows={5}
                 value={formData.description}
                 onChange={(e) => setFormData(p => ({ ...p, description: e.target.value }))}
-                className="bg-slate-800 border-slate-700"
+                className="bg-slate-800 border-slate-700 font-mono text-sm max-h-60 overflow-y-auto resize-y"
               />
             </div>
 
