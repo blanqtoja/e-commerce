@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start"
-import { Plus, Loader2, Save, PackagePlus, Sparkles, X } from "lucide-react"
+import { Plus, Loader2, Save, PackagePlus, Sparkles, X, HelpCircle } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -26,6 +26,8 @@ import { Badge } from "@/components/ui/badge"
 import { addProductFn, generateDescriptionFn } from "@/server/products"
 import { getCategoriesFn } from "@/server/categories"
 import { toast } from "sonner"
+import { AlertDialog } from "radix-ui"
+import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "./ui/alert-dialog"
 
 export function AddProductDialog() {
   const [open, setOpen] = useState(false)
@@ -48,6 +50,9 @@ export function AddProductDialog() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [newCategoryInput, setNewCategoryInput] = useState("")
 
+  const [showNewCategoryDialog, setShowNewCategoryDialog] = useState(false)
+  const [pendingCategory, setPendingCategory] = useState("")
+
   const mutation = useMutation({
     mutationFn: addProduct,
     onSuccess: async () => {
@@ -62,6 +67,12 @@ export function AddProductDialog() {
     },
     onError: (err) => toast.error(`Error: ${err.message}`)
   })
+
+  const addCategoryToSelection = (categoryName: string) => {
+      setSelectedCategories(prev => [...prev, categoryName])
+      setNewCategoryInput("")
+      setPendingCategory("")
+  }
 
   const generateDescription = useServerFn(generateDescriptionFn)
 
@@ -84,23 +95,24 @@ export function AddProductDialog() {
     if (!categoryName) return
 
     if (selectedCategories.includes(categoryName)) {
-      setNewCategoryInput("")
-      return
+        setNewCategoryInput("")
+        return
     }
 
     const existingCategoryNames = categoriesQuery.data?.map((c: any) => c.name) || []
-
     const isNew = !existingCategoryNames.includes(categoryName)
 
     if (isNew) {
-      const confirmAdd = window.confirm(`Category "${categoryName}" does not exist. Do you want to add a new category?`)
-      if (!confirmAdd) {
-        return
-      }
+        setPendingCategory(categoryName)
+        setShowNewCategoryDialog(true)
+    } else {
+        addCategoryToSelection(categoryName)
     }
+  }
 
-    setSelectedCategories(prev => [...prev, categoryName])
-    setNewCategoryInput("")
+  const confirmNewCategory = () => {
+      addCategoryToSelection(pendingCategory)
+      setShowNewCategoryDialog(false)
   }
 
   const removeCategory = (catToRemove: string) => {
@@ -314,6 +326,33 @@ export function AddProductDialog() {
           </DialogFooter>
         </form>
       </DialogContent>
+
+      <AlertDialog open={showNewCategoryDialog} onOpenChange={setShowNewCategoryDialog}>
+        <AlertDialogContent className="bg-slate-900 border-slate-800 text-slate-100 z-[9999]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-emerald-400">
+              <HelpCircle className="w-5 h-5" />
+              Nowa kategoria
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              Kategoria <span className="font-bold text-white">"{pendingCategory}"</span> nie istnieje jeszcze w bazie.
+              <br /><br />
+              Czy chcesz ją utworzyć?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white">
+              Anuluj
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmNewCategory}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white border-0"
+            >
+              Tak, utwórz
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   )
 }
