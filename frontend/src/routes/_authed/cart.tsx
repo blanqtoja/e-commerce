@@ -143,8 +143,11 @@ function CartComponent() {
           <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-20 text-center backdrop-blur-sm">
              
             <p className="text-slate-500 text-xl italic mt-4">Your cart is currently empty.</p>
-            <Button className="mt-6" variant="outline" onClick={() => router.navigate({ to: '/'})}>
-                Go to Products
+            <Button 
+              className="mt-6 bg-blue-600 hover:bg-blue-500 text-white" 
+              onClick={() => router.navigate({ to: '/'})}
+            >
+              Go to Products
             </Button>
           </div>
         ) : (

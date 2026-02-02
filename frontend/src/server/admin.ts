@@ -27,7 +27,6 @@ export const clearDatabaseFn = createServerFn({ method: 'POST' }).handler(async 
 export const seedDatabaseFn = createServerFn({ method: 'POST' })
   .inputValidator(z.any()) 
   .handler(async ({ data }) => {
-    console.log('data', data)
     const session = await useAppSession()
     console.log('data json', JSON.stringify(data))
     
@@ -45,13 +44,11 @@ export const seedDatabaseFn = createServerFn({ method: 'POST' })
       body: JSON.stringify(data)
     })
 
-    console.log('flaga 1')
-    console.log('response: ', res.status)
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
         throw new Error(err.message || "Nie udało się zaimportować danych")
     }
-    console.log('flaga 2')
-
-    return await res.json()
+    
+    const responseBody = await res.json()
+    return responseBody.result
   })

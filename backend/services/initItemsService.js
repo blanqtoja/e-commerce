@@ -35,6 +35,16 @@ export async function initProducts(data) {
 }
 
 export async function initItems(data) {
+    const adminEmail = process.env.DEFAULT_ADMIN_EMAIL;
+
+    const otherUsersCount = await User.countDocuments({ email: { $ne: adminEmail } });
+    const productsCount = await Product.countDocuments();
+    const categoriesCount = await Category.countDocuments();
+    const ordersCount = await Order.countDocuments();
+
+    if (otherUsersCount > 0 || productsCount > 0 || categoriesCount > 0 || ordersCount > 0) {
+        throw new ItemAlreadyExist('Database is not empty. Please clear the database before seeding.');
+    }
     const results = {
         users: 0,
         categories: 0,
@@ -44,9 +54,15 @@ export async function initItems(data) {
 
     if(data.users?.length) {
         for (const user of data.users){
-            const hashedPassword = await bcrypt.hash(user.password, 10); 
-            await User.create({...user, password: hashedPassword});
-            results.users++;
+            const exists = await User.exists({ email: user.email });
+
+            if (!exists) {
+                const hashedPassword = await bcrypt.hash(user.password, 10); 
+                await User.create({...user, password: hashedPassword});
+                results.users++;
+            } else {
+                console.log(`Skipping existing user: ${user.email}`);
+            }
         }
     }
 
@@ -92,17 +108,25 @@ export async function initItems(data) {
             results.orders++;
         }
     }
-
+    console.log('Created: ', results);
     return results;
 }
 
-export async function clearDataBase(){
-    await User.deleteMany({});
+export async function clearDataBase() {
+    const adminEmail = process.env.DEFAULT_ADMIN_EMAIL;
+
+    if (adminEmail) {
+        console.log(`Clearing DB but preserving admin: ${adminEmail}`);
+        await User.deleteMany({ email: { $ne: adminEmail } });
+    } else {
+        console.warn("No DEFAULT_ADMIN_EMAIL in .env - deleting ALL users.");
+        await User.deleteMany({});
+    }
+
     await Category.deleteMany({});
     await Product.deleteMany({});
     await Order.deleteMany({});
 }
-
 export async function clearProducts(){
     await Product.deleteMany({});
 }

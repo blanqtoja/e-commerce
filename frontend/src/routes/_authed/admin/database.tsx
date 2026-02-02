@@ -12,6 +12,7 @@ import { getCurrentUserFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
 import { clearDatabaseFn, seedDatabaseFn } from '@/server/admin'
 import { toast } from 'sonner'
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
 
 export const Route = createFileRoute('/_authed/admin/database')({
   component: AdminDatabasePage,
@@ -237,14 +238,43 @@ function AdminDatabasePage() {
                 </div>
             </div>
 
-            <Button 
-                onClick={handleClear}
-                disabled={clearMutation.isPending}
-                variant="destructive"
-                className="w-full font-bold py-6"
-            >
-                {clearMutation.isPending ? "Clearing..." : "Clear All Data"}
-            </Button>
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button 
+                    disabled={clearMutation.isPending}
+                    variant="destructive"
+                    className="w-full font-bold py-6"
+                    >
+                    {clearMutation.isPending ? "Clearing..." : "Clear All Data"}
+                    </Button>
+                </AlertDialogTrigger>
+                
+                <AlertDialogContent className="bg-slate-900 border-slate-800 text-slate-100">
+                    <AlertDialogHeader>
+                    <AlertDialogTitle className="text-red-500 flex items-center gap-2">
+                        <AlertTriangle className="w-5 h-5" />
+                        Czy na pewno?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription className="text-slate-400">
+                        Ta operacja jest nieodwracalna. Spowoduje ona trwałę usunięcie 
+                        <strong> wszystkich </strong> użytkowników, produktów i zamówień z bazy danych.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    
+                    <AlertDialogFooter>
+                    <AlertDialogCancel className="bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white">
+                        Anuluj
+                    </AlertDialogCancel>
+                    
+                    <AlertDialogAction 
+                        onClick={() => clearMutation.mutate()} 
+                        className="bg-red-600 hover:bg-red-700 text-white border-0"
+                    >
+                        Tak, usuń wszystko
+                    </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
 
       </section>

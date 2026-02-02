@@ -39,8 +39,9 @@ export const getAllOrdersFn = createServerFn({ method: 'GET' }).handler(async ()
     },
   })
 
-  if (!res.ok) return []
-  return (await res.json()) as Order[]
+  if (res.status == 204) return []
+  const text = await res.text()
+  return text ? (JSON.parse(text) as Order[]) : []
 })
 
 export const updateOrderStatusFn = createServerFn({ method: 'POST' })
