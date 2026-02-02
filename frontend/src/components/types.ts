@@ -25,8 +25,16 @@ export interface CartItem {
   }
 }
 
+export interface Opinion {
+  text: string;
+  stars: number;
+  createdAt: string;
+  _id?: string;
+}
+
 export interface Order {
-  ack_date: number;
+  opinions: Opinion[];
+  ack_date?: string;
   email: string;
   phone: string;
   _id: string;

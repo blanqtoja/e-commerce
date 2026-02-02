@@ -67,3 +67,37 @@ export const updateOrderStatusFn = createServerFn({ method: 'POST' })
 
     return { success: true }
   })
+
+const addOpinionSchema = z.object({
+  orderId: z.string(),
+  text: z.string().min(1, "Treść opinii jest wymagana"),
+  stars: z.number().min(1).max(5)
+})
+
+export const addOpinionFn = createServerFn({ method: 'POST' })
+  .inputValidator(addOpinionSchema)
+  .handler(async ({ data }) => {
+    const session = await useAppSession()
+    const token = session.data.authToken
+
+    if (!token) throw new Error("Brak autoryzacji")
+
+    const res = await fetch(`http://localhost:3000/orders/${data.orderId}/opinions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        text: data.text,
+        stars: data.stars
+      })
+    })
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.message || 'Nie udało się dodać opinii')
+    }
+
+    return { success: true }
+  })

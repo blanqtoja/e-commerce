@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowUpDown, Calendar, Package, Info } from 'lucide-react'
+import { ArrowUpDown, Calendar, Package, Info, Star } from 'lucide-react'
 
 import {
   Table,
@@ -25,6 +25,7 @@ import { getUserOrdersHistoryFn } from '@/server/orders'
 import { getCurrentUserFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
 import { Order } from '@/components/types'
+import { AddOpinionDialog } from '@/components/AddOpinionDialog'
 
 export const Route = createFileRoute('/_authed/orders')({
   component: OrdersHistoryPage,
@@ -142,6 +143,7 @@ function OrdersHistoryPage() {
                 <TableHead className="text-slate-300 font-bold">Status</TableHead>
                 <TableHead className="text-slate-300 font-bold">Items</TableHead>
                 <TableHead className="text-right text-slate-300 font-bold">Total Amount</TableHead>
+                <TableHead className="text-right text-slate-300 font-bold w-[140px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -179,6 +181,22 @@ function OrdersHistoryPage() {
                     </TableCell>
                     <TableCell className="text-right font-bold text-white text-lg">
                         {calculateTotal(order).toLocaleString()} <span className="text-sm text-emerald-500 font-normal">PLN</span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                        {order.status === 'COMPLETED' && (!order.opinions || order.opinions.length === 0) && (
+                            <AddOpinionDialog orderId={order._id} />
+                        )}
+                        {order.opinions && order.opinions.length > 0 && (
+                            <div className="flex flex-col items-end justify-center h-full">
+                                <div className="flex items-center gap-1 text-yellow-400 bg-yellow-400/10 px-2 py-1 rounded border border-yellow-400/20">
+                                      <Star 
+                                        className={'w-3 h-3'} 
+                                      />
+                                    <span className="font-bold">{order.opinions[0].stars}</span>
+                                    <span className="text-yellow-400/50">/5</span>
+                                </div>
+                            </div>
+                        )}
                     </TableCell>
                   </TableRow>
                 ))
