@@ -8,10 +8,10 @@ export const Route = createFileRoute('/login')({
 })
 
 function LoginComponent() {
-  
-  const login = useServerFn(loginFn) 
+
+  const login = useServerFn(loginFn)
   const [error, setError] = useState<string | null>(null)
-  
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
@@ -31,14 +31,14 @@ function LoginComponent() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2 max-w-md mx-auto mt-10">
-      <h1 className="text-xl font-bold">Zaloguj się</h1>
+      <h1 className="text-xl font-bold">Log in</h1>
       {error && <div className="text-red-500">{error}</div>}
-      
+
       <input name="email" type="email" placeholder="Email" required className="border p-2" />
-      <input name="password" type="password" placeholder="Hasło" required className="border p-2" />
-      
+      <input name="password" type="password" placeholder="Password" required className="border p-2" />
+
       <button type="submit" disabled={login.isPending} className="bg-blue-500 text-white p-2">
-        {login.isPending ? 'Logowanie...' : 'Zaloguj'}
+        {login.isPending ? 'Logging in...' : 'Log in'}
       </button>
     </form>
   )

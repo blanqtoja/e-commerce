@@ -30,12 +30,12 @@ import { toast } from "sonner"
 export function AddProductDialog() {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
-  
-  const categoriesQuery = useQuery({ 
-    queryKey: ['categories'], 
-    queryFn: () => getCategoriesFn() 
+
+  const categoriesQuery = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => getCategoriesFn()
   })
-  
+
   const addProduct = useServerFn(addProductFn)
 
   const [formData, setFormData] = useState({
@@ -53,14 +53,14 @@ export function AddProductDialog() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['products'] })
       await queryClient.invalidateQueries({ queryKey: ['categories'] })
-      
-      toast.success("Produkt został dodany pomyślnie!")
+
+      toast.success("Product added successfully!")
       setOpen(false)
       setFormData({ name: "", price: "", weight: "", description: "" })
       setSelectedCategories([])
       setNewCategoryInput("")
     },
-    onError: (err) => toast.error(`Błąd: ${err.message}`)
+    onError: (err) => toast.error(`Error: ${err.message}`)
   })
 
   const generateDescription = useServerFn(generateDescriptionFn)
@@ -70,7 +70,7 @@ export function AddProductDialog() {
     onSuccess: (generatedText) => {
       setFormData(prev => ({ ...prev, description: generatedText }))
     },
-    onError: (err) => toast.error(`Błąd AI: ${err.message}`)
+    onError: (err) => toast.error(`AI Error: ${err.message}`)
   })
 
   const handleSelectCategory = (value: string) => {
@@ -84,19 +84,19 @@ export function AddProductDialog() {
     if (!categoryName) return
 
     if (selectedCategories.includes(categoryName)) {
-        setNewCategoryInput("")
-        return
+      setNewCategoryInput("")
+      return
     }
 
     const existingCategoryNames = categoriesQuery.data?.map((c: any) => c.name) || []
-    
+
     const isNew = !existingCategoryNames.includes(categoryName)
 
     if (isNew) {
-        const confirmAdd = window.confirm(`Kategoria "${categoryName}" nie istnieje w bazie. Czy chcesz dodać nową kategorię?`)
-        if (!confirmAdd) {
-            return
-        }
+      const confirmAdd = window.confirm(`Category "${categoryName}" does not exist. Do you want to add a new category?`)
+      if (!confirmAdd) {
+        return
+      }
     }
 
     setSelectedCategories(prev => [...prev, categoryName])
@@ -110,7 +110,7 @@ export function AddProductDialog() {
 
   const handleGenerateClick = () => {
     if (!formData.name) {
-      toast.error("Wpisz przynajmniej nazwę produktu, aby wygenerować opis.")
+      toast.error("Enter at least the product name to generate description.")
       return
     }
 
@@ -126,10 +126,10 @@ export function AddProductDialog() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (selectedCategories.length === 0) {
-        toast.error("Wybierz przynajmniej jedną kategorię.")
-        return
+      toast.error("Select at least one category.")
+      return
     }
 
     mutation.mutate({
@@ -152,26 +152,26 @@ export function AddProductDialog() {
       <DialogTrigger asChild>
         <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-500/20 transition-all">
           <Plus className="w-5 h-5 mr-2" />
-          Dodaj Produkt
+          Add Product
         </Button>
       </DialogTrigger>
-      
+
       <DialogContent className="sm:max-w-[500px] bg-slate-900 border-slate-700 text-slate-100 shadow-2xl shadow-black/50">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl text-emerald-400">
-                <PackagePlus className="text-emerald-500"/> 
-                Dodaj Nowy Produkt
+              <PackagePlus className="text-emerald-500" />
+              Add New Product
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              Wypełnij formularz, aby dodać nowy asortyment do sklepu.
+              Fill the form to add new item to the store.
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="grid gap-4 py-4">
-            
+
             <div className="grid gap-2">
-              <Label htmlFor="add-name" className="text-slate-300">Nazwa produktu *</Label>
+              <Label htmlFor="add-name" className="text-slate-300">Product Name *</Label>
               <Input
                 id="add-name"
                 required
@@ -182,57 +182,57 @@ export function AddProductDialog() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                <Label htmlFor="add-price" className="text-slate-300">Cena (PLN) *</Label>
+              <div className="grid gap-2">
+                <Label htmlFor="add-price" className="text-slate-300">Price (PLN) *</Label>
                 <Input
-                    id="add-price"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    required
-                    value={formData.price}
-                    onChange={(e) => handleChange('price', e.target.value)}
-                    className="bg-slate-950 border-slate-700 focus:border-emerald-500"
+                  id="add-price"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  value={formData.price}
+                  onChange={(e) => handleChange('price', e.target.value)}
+                  className="bg-slate-950 border-slate-700 focus:border-emerald-500"
                 />
-                </div>
+              </div>
 
-                <div className="grid gap-2">
-                <Label htmlFor="add-weight" className="text-slate-300">Waga (kg) *</Label>
+              <div className="grid gap-2">
+                <Label htmlFor="add-weight" className="text-slate-300">Weight (kg) *</Label>
                 <Input
-                    id="add-weight"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    required
-                    value={formData.weight}
-                    onChange={(e) => handleChange('weight', e.target.value)}
-                    className="bg-slate-950 border-slate-700 focus:border-emerald-500"
+                  id="add-weight"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  value={formData.weight}
+                  onChange={(e) => handleChange('weight', e.target.value)}
+                  className="bg-slate-950 border-slate-700 focus:border-emerald-500"
                 />
-                </div>
+              </div>
             </div>
 
             <div className="grid gap-2">
               <div className="flex justify-between items-center">
-                <Label htmlFor="add-description" className="text-slate-300">Opis *</Label>
-                <Button 
-                    type="button" 
-                    variant="ghost" 
-                    size="sm"
-                    onClick={handleGenerateClick}
-                    disabled={generateMutation.isPending || !formData.name}
-                    className="h-6 text-xs text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
+                <Label htmlFor="add-description" className="text-slate-300">Description *</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleGenerateClick}
+                  disabled={generateMutation.isPending || !formData.name}
+                  className="h-6 text-xs text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
                 >
-                    {generateMutation.isPending ? (
-                        <>
-                            <Loader2 className="w-3 h-3 mr-1 animate-spin" /> 
-                            Generowanie...
-                        </>
-                    ) : (
-                        <>
-                            <Sparkles className="w-3 h-3 mr-1" /> 
-                            Generuj z AI
-                        </>
-                    )}
+                  {generateMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3 mr-1" />
+                      Generate with AI
+                    </>
+                  )}
                 </Button>
               </div>
               <Textarea
@@ -242,62 +242,62 @@ export function AddProductDialog() {
                 value={formData.description}
                 onChange={(e) => handleChange('description', e.target.value)}
                 className="bg-slate-950 border-slate-700 focus:border-emerald-500 font-mono text-sm max-h-60 overflow-y-auto resize-y"
-                placeholder="Wpisz opis..."
+                placeholder="Enter description"
               />
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-slate-300">Kategorie *</Label>
-              
+              <Label className="text-slate-300">Categories *</Label>
+
               <div className="flex flex-wrap gap-2 mb-1">
                 {selectedCategories.map((cat) => (
-                    <Badge key={cat} variant="secondary" className="bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border-emerald-500/30 pl-2 pr-1 py-1">
-                        {cat}
-                        <button type="button" onClick={() => removeCategory(cat)} className="ml-1 hover:text-white">
-                            <X className="w-3 h-3" />
-                        </button>
-                    </Badge>
+                  <Badge key={cat} variant="secondary" className="bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border-emerald-500/30 pl-2 pr-1 py-1">
+                    {cat}
+                    <button type="button" onClick={() => removeCategory(cat)} className="ml-1 hover:text-white">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </Badge>
                 ))}
                 {selectedCategories.length === 0 && (
-                    <span className="text-xs text-slate-500 italic py-1">Brak wybranych kategorii</span>
+                  <span className="text-xs text-slate-500 italic py-1">No categories selected</span>
                 )}
               </div>
 
               <div className="flex gap-2">
-                 <Select onValueChange={handleSelectCategory}>
-                    <SelectTrigger className="bg-slate-950 border-slate-700 text-slate-300 w-[180px]">
-                        <SelectValue placeholder="Wybierz..." />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700 text-slate-300">
-                        {categoriesQuery.data?.map((cat: any) => (
-                             <SelectItem key={cat._id || cat.name} value={cat.name}>{cat.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                 </Select>
+                <Select onValueChange={handleSelectCategory}>
+                  <SelectTrigger className="bg-slate-950 border-slate-700 text-slate-300 w-[180px]">
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-slate-700 text-slate-300">
+                    {categoriesQuery.data?.map((cat: any) => (
+                      <SelectItem key={cat._id || cat.name} value={cat.name}>{cat.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
-                 <div className="flex-1 flex gap-2">
-                    <Input 
-                        placeholder="Lub wpisz nową..."
-                        value={newCategoryInput}
-                        onChange={(e) => setNewCategoryInput(e.target.value)}
-                        className="bg-slate-950 border-slate-700 focus:border-emerald-500"
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault()
-                                handleAddCustomCategory()
-                            }
-                        }}
-                    />
-                    <Button 
-                        type="button" 
-                        variant="secondary" 
-                        onClick={handleAddCustomCategory}
-                        disabled={!newCategoryInput}
-                        className="bg-slate-800 text-slate-300 hover:text-white"
-                    >
-                        Dodaj
-                    </Button>
-                 </div>
+                <div className="flex-1 flex gap-2">
+                  <Input
+                    placeholder="Or type new"
+                    value={newCategoryInput}
+                    onChange={(e) => setNewCategoryInput(e.target.value)}
+                    className="bg-slate-950 border-slate-700 focus:border-emerald-500"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        handleAddCustomCategory()
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleAddCustomCategory}
+                    disabled={!newCategoryInput}
+                    className="bg-slate-800 text-slate-300 hover:text-white"
+                  >
+                    Add
+                  </Button>
+                </div>
               </div>
             </div>
 
@@ -305,11 +305,11 @@ export function AddProductDialog() {
 
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="hover:bg-slate-800 text-slate-400">
-              Anuluj
+              Cancel
             </Button>
             <Button type="submit" disabled={mutation.isPending} className="bg-emerald-600 hover:bg-emerald-500 text-white">
               {mutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
-              Zapisz produkt
+              Save Product
             </Button>
           </DialogFooter>
         </form>

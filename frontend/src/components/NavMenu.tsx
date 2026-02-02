@@ -1,12 +1,12 @@
 import { Link, useRouter } from "@tanstack/react-router"
-import { 
-  ClipboardList, 
-  Database, 
-  LogOut, 
-  Package, 
-  ShoppingCart, 
-  Store, 
-  User as UserIcon 
+import {
+  ClipboardList,
+  Database,
+  LogOut,
+  Package,
+  ShoppingCart,
+  Store,
+  User as UserIcon
 } from "lucide-react"
 import { Button } from "./ui/button"
 import { Category } from "./types"
@@ -34,10 +34,10 @@ export function NavMenu({
 
   const router = useRouter()
   const queryClient = useQueryClient()
-  
+
   // Pobieramy usera z cache (lub serwera), aby mieć pewność co do roli
-  const userQuery = useQuery({ 
-    queryKey: ['user'], 
+  const userQuery = useQuery({
+    queryKey: ['user'],
     queryFn: () => getCurrentUserFn(),
     initialData: user // Używamy propsa jako dane startowe
   })
@@ -55,7 +55,7 @@ export function NavMenu({
       console.error("Logout error", error)
     }
   })
-  
+
   const handleLogout = () => {
     logoutMutation.mutate()
   }
@@ -64,7 +64,7 @@ export function NavMenu({
 
   return (
     <nav className="w-full flex items-center justify-between px-6 py-3 bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl shadow-xl shadow-black/20">
-      
+
       <div className="flex items-center gap-8">
         <Link to="/" className="flex items-center gap-2 group">
           <div className="p-2 bg-gradient-to-tr from-cyan-600 to-blue-600 rounded-lg group-hover:scale-105 transition-transform duration-200">
@@ -77,7 +77,7 @@ export function NavMenu({
       </div>
 
       <div className="flex items-center gap-3">
-        
+
         {currentUser ? (
           <>
             {isAdmin && (
@@ -122,15 +122,15 @@ export function NavMenu({
                 </span>
               </div>
 
-              <Button 
-                variant="ghost" 
-                size="icon" 
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={handleLogout}
                 disabled={logoutMutation.isPending}
                 className="h-9 w-9 rounded-full text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                title="Wyloguj się"
+                title="Log out"
               >
-                 <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" />
               </Button>
             </div>
           </>

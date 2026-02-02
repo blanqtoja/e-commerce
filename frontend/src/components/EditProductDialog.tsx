@@ -43,25 +43,25 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['product', product._id] })
       await queryClient.invalidateQueries({ queryKey: ['products'] })
-      
-      toast.success("Produkt zaktualizowany!")
+
+      toast.success("Product updated!")
       setOpen(false)
     },
-    onError: (err) => toast.error(`Błąd: ${err.message}`)
+    onError: (err) => toast.error(`Error: ${err.message}`)
   })
 
   const generateDescription = useServerFn(generateDescriptionFn)
   const generateMutation = useMutation({
     mutationFn: generateDescription,
     onSuccess: (generatedText) => {
-    setFormData(prev => ({ ...prev, description: generatedText }))
+      setFormData(prev => ({ ...prev, description: generatedText }))
     },
-    onError: (err) => toast.error(`Błąd AI: ${err.message}`)
+    onError: (err) => toast.error(`AI Error: ${err.message}`)
   })
 
   const handleGenerateClick = () => {
     if (!formData.name) {
-      toast.error("Nazwa produktu jest wymagana do wygenerowania opisu.")
+      toast.error("Product name is required to generate description.")
       return
     }
 
@@ -76,7 +76,7 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     const categoriesArray = formData.categories
       .split(',')
       .map(cat => cat.trim())
@@ -98,22 +98,22 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="bg-slate-800 border-slate-700 hover:bg-slate-700 text-cyan-400">
           <Pencil className="w-4 h-4 mr-2" />
-          Edytuj Produkt
+          Edit Product
         </Button>
       </DialogTrigger>
-      
+
       <DialogContent className="sm:max-w-[500px] bg-slate-900 border-slate-700 text-slate-100">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Edycja Produktu</DialogTitle>
+            <DialogTitle>Edit Product</DialogTitle>
             <DialogDescription className="text-slate-400">
-              ID: <span className="font-mono text-xs text-slate-500">{product.id}</span> (nieedytowalne)
+              ID: <span className="font-mono text-xs text-slate-500">{product._id}</span> (read only)
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="name">Nazwa produktu</Label>
+              <Label htmlFor="name">Product Name</Label>
               <Input
                 id="name"
                 value={formData.name}
@@ -123,7 +123,7 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="price">Cena (PLN)</Label>
+              <Label htmlFor="price">Price (PLN)</Label>
               <Input
                 id="price"
                 type="number"
@@ -137,26 +137,26 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
 
             <div className="grid gap-2">
               <div className="flex justify-between items-center">
-                <Label htmlFor="edit-description">Opis</Label>
-                <Button 
-                    type="button" 
-                    variant="ghost" 
-                    size="sm"
-                    onClick={handleGenerateClick}
-                    disabled={generateMutation.isPending || !formData.name}
-                    className="h-6 text-xs text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
+                <Label htmlFor="edit-description">Description</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleGenerateClick}
+                  disabled={generateMutation.isPending || !formData.name}
+                  className="h-6 text-xs text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
                 >
-                    {generateMutation.isPending ? (
-                        <>
-                            <Loader2 className="w-3 h-3 mr-1 animate-spin" /> 
-                            Generowanie...
-                        </>
-                    ) : (
-                        <>
-                            <Sparkles className="w-3 h-3 mr-1" /> 
-                            Generuj z AI
-                        </>
-                    )}
+                  {generateMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3 mr-1" />
+                      Generate with AI
+                    </>
+                  )}
                 </Button>
               </div>
 
@@ -169,12 +169,11 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
               />
             </div>
 
-            {/* Kategorie */}
             <div className="grid gap-2">
-              <Label htmlFor="categories">Kategorie (oddzielone przecinkami)</Label>
+              <Label htmlFor="categories">Categories (comma separated)</Label>
               <Input
                 id="categories"
-                placeholder="np. elektronika, promocja, nowość"
+                placeholder="e.g. electronics, promotion, new"
                 value={formData.categories}
                 onChange={(e) => setFormData(p => ({ ...p, categories: e.target.value }))}
                 className="bg-slate-800 border-slate-700"
@@ -184,11 +183,11 @@ export function EditProductDialog({ product }: EditProductDialogProps) {
 
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="hover:bg-slate-800 text-slate-400">
-              Anuluj
+              Cancel
             </Button>
             <Button type="submit" disabled={mutation.isPending} className="bg-cyan-600 hover:bg-cyan-500">
               {mutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
-              Zapisz zmiany
+              Save changes
             </Button>
           </DialogFooter>
         </form>

@@ -51,47 +51,47 @@ function ProductsComponent() {
   const [operator, setOperator] = useState<'above' | 'below'>('above')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL') // Nowy stan
 
-  const allProducts = productsQuery.data || [] 
+  const allProducts = productsQuery.data || []
   const filteredProducts = allProducts.filter((p: Product) => {
 
     if (selectedCategory !== 'ALL') {
-        if (!p.categories || !p.categories.includes(selectedCategory)) {
-            return false
-        }
+      if (!p.categories || !p.categories.includes(selectedCategory)) {
+        return false
+      }
     }
 
     if (!priceLimit || isNaN(Number(priceLimit))) return true
 
     const limit = Number(priceLimit)
-    const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price 
-    
+    const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price
+
     return operator === 'above' ? price > limit : price < limit
   })
 
   const resetFilters = () => {
-      setPriceLimit('')
-      setOperator('above')
-      setSelectedCategory('ALL')
+    setPriceLimit('')
+    setOperator('above')
+    setSelectedCategory('ALL')
   }
 
   if (productsQuery.isPending || userQuery.isPending) {
-    return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Ładowanie panelu...</div>
+    return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Loading panel...</div>
   }
 
   if (productsQuery.isError) {
-    return <div className="text-red-500 p-10">Błąd: {productsQuery.error.message}</div>
+    return <div className="text-red-500 p-10">Error: {productsQuery.error.message}</div>
   }
 
   const isAdmin = userQuery.data?.role === 'ADMIN'
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
-      
+
       <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
         <div className="pointer-events-auto w-full max-w-7xl">
-          <NavMenu 
-            user={userQuery.data ?? null} 
-            categories={categoriesQuery.data ?? []} 
+          <NavMenu
+            user={userQuery.data ?? null}
+            categories={categoriesQuery.data ?? []}
           />
         </div>
       </section>
@@ -106,7 +106,7 @@ function ProductsComponent() {
           </div>
           {isAdmin && (
             <div className="mb-2">
-                <AddProductDialog />
+              <AddProductDialog />
             </div>
           )}
         </div>
@@ -114,7 +114,7 @@ function ProductsComponent() {
 
       <section className="py-8 px-6 max-w-7xl mx-auto">
         <div className="flex flex-wrap items-center gap-4 mb-8 p-4 bg-slate-800/30 border border-slate-700 rounded-xl backdrop-blur-sm">
-          
+
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Category</span>
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -124,9 +124,9 @@ function ProductsComponent() {
               <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 <SelectItem value="ALL">All Categories</SelectItem>
                 {categoriesQuery.data?.map((cat: any) => (
-                    <SelectItem key={cat._id || cat.name} value={cat.name}>
-                        {cat.name}
-                    </SelectItem>
+                  <SelectItem key={cat._id || cat.name} value={cat.name}>
+                    {cat.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -171,7 +171,7 @@ function ProductsComponent() {
           <Table>
             <TableHeader className="bg-slate-800/50">
               <TableRow className="hover:bg-transparent border-slate-700">
-                <TableHead className="text-slate-300 font-bold w-[100px]">Lp.</TableHead>
+                <TableHead className="text-slate-300 font-bold w-[100px]">No.</TableHead>
                 <TableHead className="text-slate-300 font-bold">Product name</TableHead>
                 <TableHead className="text-slate-300 font-bold">Price</TableHead>
                 <TableHead className="text-slate-300 font-bold">Description</TableHead>
@@ -203,15 +203,15 @@ function ProductsComponent() {
                       </span>
                     </TableCell>
                     <TableCell className="max-w-xs py-4">
-                      <div 
+                      <div
                         className="text-sm text-slate-400 line-clamp-2 overflow-hidden text-ellipsis"
                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(product.description) }}
                       />
                     </TableCell>
                     <TableCell className="text-right">
-                      <Link 
-                        to="/products/$productId" 
-                        params={{ productId: product._id }} 
+                      <Link
+                        to="/products/$productId"
+                        params={{ productId: product._id }}
                       >
                         <Button variant="ghost" size="sm" className="hover:text-cyan-400">
                           Show

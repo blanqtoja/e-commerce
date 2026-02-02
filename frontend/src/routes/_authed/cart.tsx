@@ -1,13 +1,13 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -33,12 +33,12 @@ function CartComponent() {
   const cartQuery = useQuery({
     queryKey: ['cart'],
     queryFn: () => getCartFn(),
-    retry: 1, 
+    retry: 1,
   })
 
-  const categoriesQuery = useQuery({ 
-    queryKey: ['categories'], 
-    queryFn: () => getCategoriesFn() 
+  const categoriesQuery = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => getCategoriesFn()
   })
 
   // zatwierdzanie zamowienia
@@ -47,9 +47,9 @@ function CartComponent() {
     mutationFn: approveOrderServerFn,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['cart'] })
-      toast.success('Zamówienie zostało wysłane do realizacji')
+      toast.success('Order has been sent for processing')
     },
-    onError: (err) => toast.error(`Wystąpił błąd: ${err.message}`)
+    onError: (err) => toast.error(`Error: ${err.message}`)
   })
 
   // wylogowanie
@@ -57,8 +57,8 @@ function CartComponent() {
   const logoutMutation = useMutation({
     mutationFn: logoutServerFn,
     onSuccess: async () => {
-        await queryClient.invalidateQueries()
-        await router.invalidate()
+      await queryClient.invalidateQueries()
+      await router.invalidate()
     }
   })
 
@@ -66,14 +66,14 @@ function CartComponent() {
   const updateQuantityMutation = useMutation({
     mutationFn: useServerFn(updateCartItemQuantityFn),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
-    onError: (err) => console.error("Błąd aktualizacji ilości", err)
+    onError: (err) => console.error("Update quantity error", err)
   })
 
   // usuwanie produktu
   const removeMutation = useMutation({
     mutationFn: useServerFn(removeCartItemFn),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
-    onError: (err) => console.error("Błąd usuwania", err)
+    onError: (err) => console.error("Remove error", err)
   })
 
   const activeOrder = cartQuery.data?.[0] // zabezpieczenie przed wieloma koszykami - sztuczny przypadek
@@ -84,13 +84,13 @@ function CartComponent() {
 
   const handleCheckoutConfirm = (contactData: { email: string; phone: string }) => {
     if (activeOrder?._id) {
-        approveMutation.mutate({ 
-            data: { 
-                orderId: activeOrder._id,
-                email: contactData.email,
-                phone: contactData.phone
-            } 
-        })
+      approveMutation.mutate({
+        data: {
+          orderId: activeOrder._id,
+          email: contactData.email,
+          phone: contactData.phone
+        }
+      })
     }
   }
 
@@ -99,11 +99,11 @@ function CartComponent() {
   }
 
   const handleRemove = (productId: string) => {
-    if(confirm("Czy na pewno chcesz usunąć ten produkt?")) {
-        removeMutation.mutate({ data: { productId } })
+    if (confirm("Are you sure you want to remove this product?")) {
+      removeMutation.mutate({ data: { productId } })
     }
   }
-  
+
   const handleApprove = () => {
     if (activeOrder?._id) {
       approveMutation.mutate({ data: { orderId: activeOrder._id } })
@@ -111,17 +111,17 @@ function CartComponent() {
   }
 
   if (cartQuery.isPending) {
-    return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Ładowanie koszyka...</div>
+    return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Loading cart...</div>
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
-      
+
       <section className="fixed top-4 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
         <div className="pointer-events-auto w-full max-w-7xl">
-          <NavMenu 
-            user={user} 
-            categories={categoriesQuery.data ?? []} 
+          <NavMenu
+            user={user}
+            categories={categoriesQuery.data ?? []}
           />
         </div>
       </section>
@@ -141,18 +141,18 @@ function CartComponent() {
       <section className="py-8 px-6 max-w-7xl mx-auto">
         {!activeOrder || activeOrder.products.length === 0 ? (
           <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-20 text-center backdrop-blur-sm">
-             
+
             <p className="text-slate-500 text-xl italic mt-4">Your cart is currently empty.</p>
-            <Button 
-              className="mt-6 bg-blue-600 hover:bg-blue-500 text-white" 
-              onClick={() => router.navigate({ to: '/'})}
+            <Button
+              className="mt-6 bg-blue-600 hover:bg-blue-500 text-white"
+              onClick={() => router.navigate({ to: '/' })}
             >
               Go to Products
             </Button>
           </div>
         ) : (
           <div className="space-y-6">
-            
+
             <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
               <Table>
                 <TableHeader className="bg-slate-800/50">
@@ -168,55 +168,56 @@ function CartComponent() {
                 <TableBody>
                   {activeOrder.products.map((item, index) => {
                     const isProcessing = updateQuantityMutation.isPending || removeMutation.isPending
-                    
+
                     return (
-                    <TableRow key={item._id} className="border-slate-800/50 hover:bg-slate-800/30 transition-colors">
-                      <TableCell className="font-mono text-emerald-500">{index + 1}.</TableCell>
-                      
-                      <TableCell>
-                        <div className="font-medium text-slate-200">{item.product.name}</div>
-                        <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-500 mt-1">
-                          ID: {item.product._id}
-                        </Badge>
-                      </TableCell>
+                      <TableRow key={item._id} className="border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                        <TableCell className="font-mono text-emerald-500">{index + 1}.</TableCell>
 
-                      {/* KOLUMNA ILOŚCI */}
-                      <TableCell>
-                        <div className="flex items-center justify-center gap-2">
-                          <CartItemQuantity 
-                            itemId={item.product._id}
-                            initialAmount={item.amount}
-                            isLoading={isProcessing}
-                            onUpdate={handleQuantityUpdate}
-                          />
-                        </div>
-                      </TableCell>
+                        <TableCell>
+                          <div className="font-medium text-slate-200">{item.product.name}</div>
+                          <Badge variant="outline" className="text-[10px] border-slate-700 text-slate-500 mt-1">
+                            ID: {item.product._id}
+                          </Badge>
+                        </TableCell>
 
-                      <TableCell className="text-slate-300">
-                        {item.product.price.toLocaleString()} PLN
-                      </TableCell>
-                      
-                      <TableCell className="text-right font-bold text-emerald-400">
-                        {(item.product.price * item.amount).toLocaleString()} PLN
-                      </TableCell>
+                        {/* KOLUMNA ILOŚCI */}
+                        <TableCell>
+                          <div className="flex items-center justify-center gap-2">
+                            <CartItemQuantity
+                              itemId={item.product._id}
+                              initialAmount={item.amount}
+                              isLoading={isProcessing}
+                              onUpdate={handleQuantityUpdate}
+                            />
+                          </div>
+                        </TableCell>
 
-                      {/* KOLUMNA USUWANIA */}
-                      <TableCell>
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
+                        <TableCell className="text-slate-300">
+                          {item.product.price.toLocaleString()} PLN
+                        </TableCell>
+
+                        <TableCell className="text-right font-bold text-emerald-400">
+                          {(item.product.price * item.amount).toLocaleString()} PLN
+                        </TableCell>
+
+                        {/* KOLUMNA USUWANIA */}
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             className="text-slate-500 hover:text-red-500 hover:bg-red-500/10"
                             onClick={() => handleRemove(item.product._id)}
                             disabled={isProcessing}
-                        >
-                            {removeMutation.isPending && removeMutation.variables?.data.productId === item.product._id 
-                                ? <Loader2 className="w-4 h-4 animate-spin" /> 
-                                : <Trash2 className="w-4 h-4" />
+                          >
+                            {removeMutation.isPending && removeMutation.variables?.data.productId === item.product._id
+                              ? <Loader2 className="w-4 h-4 animate-spin" />
+                              : <Trash2 className="w-4 h-4" />
                             }
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  )})}
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
                 </TableBody>
               </Table>
             </div>
@@ -226,7 +227,7 @@ function CartComponent() {
                 <h3 className="text-lg font-semibold text-slate-200">Order Summary</h3>
                 <p className="text-sm text-slate-400">Status: <span className="text-orange-400 font-mono text-xs">{activeOrder.status}</span></p>
               </div>
-              
+
               <div className="flex flex-col md:flex-row items-center gap-8 w-full md:w-auto">
                 <div className="text-right">
                   <span className="text-slate-400 block text-sm uppercase tracking-wider font-semibold">Total Amount</span>
@@ -236,16 +237,16 @@ function CartComponent() {
                 </div>
 
                 <CheckoutDialog
-                    order={activeOrder}
-                    totalValue={totalCartValue}
-                    isLoading={approveMutation.isPending}
-                    onConfirm={handleCheckoutConfirm}
+                  order={activeOrder}
+                  totalValue={totalCartValue}
+                  isLoading={approveMutation.isPending}
+                  onConfirm={handleCheckoutConfirm}
                 >
-                    <Button 
-                      className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-12 py-6 text-lg transition-all shadow-lg shadow-emerald-500/20"
-                    >
-                      Process Order
-                    </Button>
+                  <Button
+                    className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-12 py-6 text-lg transition-all shadow-lg shadow-emerald-500/20"
+                  >
+                    Process Order
+                  </Button>
                 </CheckoutDialog>
               </div>
             </div>
