@@ -3,29 +3,22 @@ import { redirect } from '@tanstack/react-router'
 import { useAppSession } from '../utils/session'
 import { z } from 'zod'
 
-// walidacja wejscia z ui
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
-})
-
 const registerSchema = z.object({
   username: z.string()
-    .min(3, "Nazwa użytkownika musi mieć co najmniej 3 znaki")
-    .max(20, "Nazwa użytkownika może mieć maksymalnie 20 znaków"),
+    .min(3, "Username must be at least 3 characters long")
+    .max(20, "Username can be up to 20 characters long"),
   email: z.string()
-    .email("Nieprawidłowy format adresu email"),
+    .email("Incorrect email address format"),
   password: z.string()
-    .min(8, "Hasło musi mieć co najmniej 8 znaków")
-    .regex(/[A-Z]/, "Hasło musi zawierać przynajmniej jedną dużą literę")
-    .regex(/[0-9]/, "Hasło musi zawierać przynajmniej jedną cyfrę"),
+    .min(8, "Password must be at least 8 characters long")
+    .regex(/[A-Z]/, "The password must contain at least one uppercase letter")
+    .regex(/[0-9]/, "The password must contain at least one number"),
 })
 export type RegisterInput = z.infer<typeof registerSchema>
 
 export const loginFn = createServerFn({ method: 'POST' })
-  .inputValidator((data: { email: string; password: string }) => data) // (lub Zod)
+  .inputValidator((data: { email: string; password: string }) => data)
   .handler(async ({ data }) => {
-    // 1. Fetch do API
     const response = await fetch('http://localhost:3000/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -33,12 +26,12 @@ export const loginFn = createServerFn({ method: 'POST' })
     })
 
     if (!response.ok) {
-      return { error: 'Błędne dane logowania' }
+      return { error: 'Incorrect login details' }
     }
 
     const userData = await response.json() 
 
-    console.log("Response api po logowaniu", userData) 
+    console.log("Response api after login", userData) 
 
     const session = await useAppSession()
     
@@ -63,11 +56,11 @@ export const getCurrentUserFn = createServerFn({ method: 'GET' }).handler(async 
   const session = await useAppSession()
   const { userId, email, role } = session.data
 
-  console.log("Dane w sesji:", session.data)
+  console.log("Data in the session:", session.data)
   console.log('role: ', role)
 
   if (!userId || !email) {
-    console.log("--> Zwracam NULL (brak userId lub email)")
+    console.log("no userId or email")
     return null
   }
 
@@ -88,7 +81,7 @@ export const registerFn = createServerFn({ method: 'POST' })
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
-      return { error: errorData.message || 'Rejestracja nie powiodła się' }
+      return { error: errorData.message || 'Registration failed' }
     }
 
     const userData = await response.json()

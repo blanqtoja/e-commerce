@@ -3,7 +3,6 @@ import { Product } from '../components/types'
 import { z } from 'zod'
 import { useAppSession } from '@/utils/session'
 
-// 2. Server Function
 export const getProductsFn = createServerFn({ method: 'GET' })
   .handler(async () => {
     const response = await fetch('http://localhost:3000/products')
@@ -23,7 +22,7 @@ export const getProductByIdFn = createServerFn({ method: 'GET' })
     const response = await fetch(`http://localhost:3000/products/id/${data.productId}`)
 
     if (!response.ok) {
-        throw new Error('Produkt nie został znaleziony')
+        throw new Error('Product not found')
     }
 
     return (await response.json()) as Product
@@ -32,8 +31,8 @@ export const getProductByIdFn = createServerFn({ method: 'GET' })
 // funkcje dla admina
 const updateProductSchema = z.object({
   id: z.string(),
-  name: z.string().min(1, "Nazwa jest wymagana"),
-  price: z.number().min(0.01, "Cena musi być dodatnia"),
+  name: z.string().min(1, "Name is required"),
+  price: z.number().min(0.01, "The price must be positive"),
   description: z.string().optional(),
   categories: z.array(z.string()).optional()
 })
@@ -42,11 +41,9 @@ export const updateProductFn = createServerFn({ method: 'POST' }) // post jest w
   .inputValidator(updateProductSchema)
   .handler(async ({ data }) => {
     const session = await useAppSession()
-    
-    // todo: dodac sprawdzenie czy jest adminem
-    // const isAdmin = userQuery.data?.role === 'ADMIN'
+
     if (!session.data.authToken || !session.data.authToken) {
-       throw new Error("Brak autoryzacji")
+       throw new Error("No authorization")
     }
 
     const res = await fetch(`http://localhost:3000/products/id/${data.id}`, {
@@ -65,7 +62,7 @@ export const updateProductFn = createServerFn({ method: 'POST' }) // post jest w
 
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || 'Nie udało się zaktualizować produktu')
+        throw new Error(err.message || 'Failed to update product')
     }
 
     return { success: true }
@@ -73,10 +70,10 @@ export const updateProductFn = createServerFn({ method: 'POST' }) // post jest w
 
 
   const addProductSchema = z.object({
-  name: z.string().min(1, "Nazwa jest wymagana"),
-  description: z.string().min(1, "Opis jest wymagany"),
-  price: z.number().positive("Cena musi być dodatnia"),
-  weight: z.number().positive("Waga musi być dodatnia"),
+  name: z.string().min(1, "Name is required"),
+  description: z.string().min(1, "Description is required"),
+  price: z.number().positive("The price must be positive"),
+  weight: z.number().positive("The weight must be positive"),
   categories: z.array(z.string()).optional()
 })
 
@@ -86,7 +83,7 @@ export const addProductFn = createServerFn({ method: 'POST' })
     const session = await useAppSession()
     
     if (!session.data.authToken) {
-       throw new Error("Brak autoryzacji")
+       throw new Error("No authorization")
     }
 
     const res = await fetch('http://localhost:3000/products', {
@@ -100,7 +97,7 @@ export const addProductFn = createServerFn({ method: 'POST' })
 
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || 'Nie udało się dodać produktu')
+        throw new Error(err.message || 'Failed to add product')
     }
 
     return { success: true }
@@ -134,7 +131,7 @@ export const generateDescriptionFn = createServerFn({ method: 'POST' })
     console.log('AI description: ', await res.body)
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || 'Nie udało się wygenerować opisu')
+        throw new Error(err.message || 'Could not generate description')
     }
 
     const result = await res.json()
