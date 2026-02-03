@@ -6,7 +6,7 @@ export const clearDatabaseFn = createServerFn({ method: 'POST' }).handler(async 
   const session = await useAppSession()
   
   if (session.data.role !== 'ADMIN') {
-      throw new Error("Brak uprawnień")
+      throw new Error("No permissions")
   }
 
   const res = await fetch('http://localhost:3000/init/clear', {
@@ -18,7 +18,7 @@ export const clearDatabaseFn = createServerFn({ method: 'POST' }).handler(async 
   })
 
   if (!res.ok) {
-      throw new Error("Nie udało się wyczyścić bazy danych")
+      throw new Error("Failed to clear the database")
   }
 
   return { success: true }
@@ -32,7 +32,7 @@ export const seedDatabaseFn = createServerFn({ method: 'POST' })
     
     console.log('ssesion data role', session.data.authToken)
     if (session.data.role !== 'ADMIN') {
-        throw new Error("Brak uprawnień")
+        throw new Error("No permissions")
     }
     
     const res = await fetch('http://localhost:3000/init/seed', {
@@ -46,7 +46,7 @@ export const seedDatabaseFn = createServerFn({ method: 'POST' })
 
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || "Nie udało się zaimportować danych")
+        throw new Error(err.message || "Failed to import data")
     }
     
     const responseBody = await res.json()

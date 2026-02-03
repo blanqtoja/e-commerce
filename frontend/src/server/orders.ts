@@ -7,7 +7,7 @@ export const getUserOrdersHistoryFn = createServerFn({ method: 'GET' }).handler(
   const session = await useAppSession()
   
   if (!session.data.authToken) {
-      throw new Error("Brak autoryzacji")
+      throw new Error("No authorization")
   }
 
   const res = await fetch('http://localhost:3000/orders/user/history', {
@@ -29,7 +29,7 @@ export const getAllOrdersFn = createServerFn({ method: 'GET' }).handler(async ()
   const session = await useAppSession()
   
   if (session.data.role !== 'ADMIN') {
-      throw new Error("Brak uprawnień administratora")
+      throw new Error("No administrator rights")
   }
 
   const res = await fetch('http://localhost:3000/orders', {
@@ -63,7 +63,7 @@ export const updateOrderStatusFn = createServerFn({ method: 'POST' })
 
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || 'Błąd aktualizacji statusu')
+        throw new Error(err.message || 'Status update error')
     }
 
     return { success: true }
@@ -71,7 +71,7 @@ export const updateOrderStatusFn = createServerFn({ method: 'POST' })
 
 const addOpinionSchema = z.object({
   orderId: z.string(),
-  text: z.string().min(1, "Treść opinii jest wymagana"),
+  text: z.string().min(1, "The content of the opinion is required"),
   stars: z.number().min(1).max(5)
 })
 
@@ -81,7 +81,7 @@ export const addOpinionFn = createServerFn({ method: 'POST' })
     const session = await useAppSession()
     const token = session.data.authToken
 
-    if (!token) throw new Error("Brak autoryzacji")
+    if (!token) throw new Error("No authorization")
 
     const res = await fetch(`http://localhost:3000/orders/${data.orderId}/opinions`, {
       method: 'POST',
@@ -97,7 +97,7 @@ export const addOpinionFn = createServerFn({ method: 'POST' })
 
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || 'Nie udało się dodać opinii')
+        throw new Error(err.message || 'Failed to add a review')
     }
 
     return { success: true }

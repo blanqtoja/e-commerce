@@ -23,8 +23,8 @@ export const getCartFn = createServerFn({ method: 'GET' }).handler(async () => {
 
 const approveOrderSchema = z.object({
   orderId: z.string(),
-  email: z.string().email("Nieprawidłowy format email"),
-  phone: z.string().min(9, "Numer telefonu jest za krótki"), // Prosta walidacja
+  email: z.string().email("Invalid email format"),
+  phone: z.string().min(9, "The phone number is too short"),
 })
 
 export const approveOrderFn = createServerFn({ method: 'POST' })
@@ -32,7 +32,6 @@ export const approveOrderFn = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const session = await useAppSession()
     
-    // Wysyłamy status ORAZ nowe dane kontaktowe w jednym PATCH
     const res = await fetch(`http://localhost:3000/orders/id/${data.orderId}`, {
       method: 'PATCH',
       headers: {
@@ -49,7 +48,7 @@ export const approveOrderFn = createServerFn({ method: 'POST' })
 
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || 'Nie udało się zatwierdzić zamówienia')
+        throw new Error(err.message || 'Failed to confirm order')
     }
     
     return { success: true }
@@ -80,8 +79,8 @@ export const createCartFn = createServerFn({ method: 'POST' })
       })
     })
 
-    console.log('Response przy tworzeniu koszyka: ', res.body)
-    if (!res.ok) throw new Error('Nie udało się utworzyć koszyka')
+    console.log('Response when creating a cart:', res.body)
+    if (!res.ok) throw new Error('Failed to create cart')
     
     return (await res.json()) as Order
   })
@@ -94,20 +93,20 @@ export const addToCartFn = createServerFn({ method: 'POST' })
     const token = session.data.authToken
 
     if (!token) {
-      throw new Error("Musisz być zalogowany, aby dodać do koszyka")
+      throw new Error("You must be logged in to add to cart")
     }
-    console.log('Użytkownik istnieje, ma token: ', token)
+    console.log('The user exists, has a token:', token)
     // pobieramy aktywny koszyk
     const activeOrders = await getCartFn() 
-    console.log('Aktywne koszyki: ', activeOrders)
+    console.log('Active carts:', activeOrders)
 
     let activeOrder = activeOrders[0]
-    console.log('Aktywny koszyk: ', activeOrder)
+    console.log('active cart:', activeOrder)
 
     if (!activeOrder) {
-      console.log('Brak koszyka')
+      console.log('No cart')
       activeOrder = await createCartFn()
-      console.log('koszyk utworzony: ', activeOrder)
+      console.log('cart created:', activeOrder)
     }
 
     // endpoint patch nadpisuje tablice produktow, wiec musimy ja recznie zaktualizowac
@@ -146,7 +145,7 @@ export const addToCartFn = createServerFn({ method: 'POST' })
 
     if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || 'Nie udało się zaktualizować koszyka')
+        throw new Error(err.message || 'Failed to update cart')
     }
 
     return { success: true }
@@ -189,7 +188,7 @@ export const updateCartItemQuantityFn = createServerFn({ method: 'POST' })
       body: JSON.stringify({ products: payloadProducts })
     })
 
-    if (!res.ok) throw new Error('Błąd aktualizacji ilości')
+    if (!res.ok) throw new Error('Quantity update error')
     return { success: true }
   })
 
@@ -205,7 +204,7 @@ export const removeCartItemFn = createServerFn({ method: 'POST' })
     const activeOrders = await getCartFn()
     const activeOrder = activeOrders[0]
 
-    if (!activeOrder) throw new Error("Nie znaleziono koszyka")
+    if (!activeOrder) throw new Error("Cart not found")
 
     const newProductsList = activeOrder.products.filter(p => p.product._id !== data.productId)
 
@@ -223,6 +222,6 @@ export const removeCartItemFn = createServerFn({ method: 'POST' })
       body: JSON.stringify({ products: payloadProducts })
     })
 
-    if (!res.ok) throw new Error('Błąd usuwania produktu')
+    if (!res.ok) throw new Error('Product removal error')
     return { success: true }
   })

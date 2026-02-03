@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_authed')({
     // brak sesji
     if (!user) {
       throw redirect({
-        to: '/login',
+        to: '/',
         search: {
           redirect: location.href,
         },
