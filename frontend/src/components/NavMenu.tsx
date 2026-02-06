@@ -1,179 +1,140 @@
-"use client"
-import * as React from "react"
-import { Link } from "@tanstack/react-router"
-import { CircleCheckIcon, CircleHelpIcon, CircleIcon, ShoppingCart } from "lucide-react"
+import { Link, useRouter } from "@tanstack/react-router"
 import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu"
-import { Category, Order } from "./types"
-import { useAuth } from "@/hooks/useAuth"
+  ClipboardList,
+  Database,
+  LogOut,
+  Package,
+  ShoppingCart,
+  Store
+} from "lucide-react"
 import { Button } from "./ui/button"
+import { Category } from "./types"
+import LoginDialogForm from "@/components/LoginForm"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useServerFn } from "@tanstack/react-start"
+import { getCurrentUserFn, logoutFn } from "@/server/auth"
+import RegisterDialogForm from "./RegisterForm"
 
-const scrollToSection = (id: string) => { 
-  const element = document.getElementById(id);
-  if (element) {
-    const offset = 100;
-    const elementPosition = element.getBoundingClientRect().top;
-    const offsetPosition = elementPosition + window.scrollY - offset;
-
-    window.scrollTo({
-      top: offsetPosition,
-      behavior: "smooth",
-    });
-  }
-};
-
-const CategoryList = ({categories, isLoading}: {categories:Category[], isLoading: boolean}) => {
-  const createSlug = (name: string) => name.toLowerCase().replace(/\s+/g, '-')
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-6 w-[400px]">
-        <span className="animate-pulse text-muted-foreground">Loading...</span>
-      </div>
-    )
-  }
-
-  return (
-      <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
-        {categories.map((category) => (
-          <ListItem
-            key={category._id}
-            title={category.name}
-            to={`/category/${createSlug(category.name)}`}
-          >
-            {category.description}
-          </ListItem>
-          ))}
-      </ul>
-  )
-                  
+type User = {
+  id: string
+  email: string
+  role?: string
 }
 
-export function NavMenu() {
-  
-  const {user} = useAuth()
-  const [categories, setCategories] = React.useState<Category[]>([])
-  const [cart, setCart] = React.useState<Order[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
-  const [isCart, setIsCart] = React.useState(false)
+export function NavMenu({
+  user,
+  categories,
+}: {
+  user: User | null
+  categories: Category[]
+}) {
 
-  React.useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch("http://localhost:3000/categories")
-        const data = await response.json()
-        setCategories(data)
-      } catch (error) {
-        console.error("Error fetching categories", error)
-      } finally {
-        setIsLoading(false)
-      }
+  const router = useRouter()
+  const queryClient = useQueryClient()
+
+  const userQuery = useQuery({
+    queryKey: ['user'],
+    queryFn: () => getCurrentUserFn(),
+    initialData: user
+  })
+
+  const currentUser = userQuery.data || user
+  const logoutServerFn = useServerFn(logoutFn)
+
+  const logoutMutation = useMutation({
+    mutationFn: logoutServerFn,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['user'] })
+      await router.invalidate()
+    },
+    onError: (error) => {
+      console.error("Logout error", error)
     }
-    // if(user){
-    //   const fetchCart = async () => {
-    //     try {
-    //       const response = await fetch(`http://localhost:3000/cart/${user.id}`)
-    //       const data = await response.json()
-    //       setCart(data)
-    //       setIsCart(true)
-    //     } catch (error) {
-    //       console.error("Error fetching carts", error)
-    //     } finally {
-    //       setIsLoading(false)
-    //       setIsCart(false)
-    //     }
-    //   }
-      
-    //   fetchCart()
-    // }
-    
-    fetchCategories()
-  }, [])
-    
+  })
+
+  const handleLogout = () => {
+    logoutMutation.mutate()
+  }
+
+  const isAdmin = currentUser?.role === 'ADMIN'
+
   return (
-    <div className="flex items-center justify-between w-full px-4">
-      <NavigationMenu>
-        <NavigationMenuList className="flex-wrap gap-5 ">
-          {/* Home */}
-          <NavigationMenuItem>
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link 
-                to="/" 
-                hash="top"
-                onClick={(e) => {
-                  if (window.location.pathname === "/") {
-                    e.preventDefault();
-                    scrollToSection("top");
-                  }
-                }}
-              >
-                Home
+    <nav className="w-full flex items-center justify-between px-6 py-3 bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl shadow-xl shadow-black/20">
+
+      <div className="flex items-center gap-8">
+        <Link to="/" className="flex items-center gap-2 group">
+          <div className="p-2 bg-gradient-to-tr from-cyan-600 to-blue-600 rounded-lg group-hover:scale-105 transition-transform duration-200">
+            <Store className="w-5 h-5 text-white" />
+          </div>
+          <span className="font-bold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+            StoreApp
+          </span>
+        </Link>
+      </div>
+
+      <div className="flex items-center gap-3">
+
+        {currentUser ? (
+          <>
+            {isAdmin && (
+              <div className="flex items-center gap-1 pr-3 border-r border-slate-700/50 mr-1">
+                <Link to="/admin/orders">
+                  <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-red-400 hover:text-red-300 hover:bg-red-500/10" title="Manage Orders">
+                    <ClipboardList className="w-4 h-4" />
+                  </Button>
+                </Link>
+
+                <Link to="/admin/database">
+                  <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-yellow-400 hover:text-yellow-300 hover:bg-yellow-500/10" title="Database Tools">
+                    <Database className="w-4 h-4" />
+                  </Button>
+                </Link>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2">
+              <Link to="/orders">
+                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full hover:bg-slate-800 text-slate-300 hover:text-white" title="My Orders">
+                  <Package className="w-5 h-5" />
+                </Button>
               </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
 
-          {/* Categories */}
-          <NavigationMenuItem>
-            <NavigationMenuTrigger>Categories</NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <CategoryList categories={categories} isLoading={isLoading} />
-            </NavigationMenuContent>
-          </NavigationMenuItem>
+              <Link to="/cart">
+                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full hover:bg-slate-800 text-slate-300 hover:text-white relative" title="Shopping Cart">
+                  <ShoppingCart className="w-5 h-5" />
+                </Button>
+              </Link>
+            </div>
 
-          {/* Products */}
-          <NavigationMenuItem>
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/products">Products</Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-         
-        </NavigationMenuList>
-      </NavigationMenu>
+            <div className="flex items-center gap-3 pl-3 border-l border-slate-700/50 ml-1">
+              <div className="hidden lg:flex flex-col items-end">
+                <span className="text-xs font-medium text-slate-200 leading-none">
+                  {currentUser.email.split('@')[0]}
+                </span>
+                <span className="text-[10px] text-slate-500 leading-none mt-1 uppercase">
+                  {isAdmin ? 'Admin' : 'Customer'}
+                </span>
+              </div>
 
-      {/* Cart only for logged */}
-      <div className="flex items-center gap-4">
-        {user && (
-          <Link href={`/cart`}>
-            <Button variant="outline" size="icon" className="relative border-cyan-500/50 hover:bg-cyan-500/10">
-              <ShoppingCart className="h-5 w-5 text-cyan-400" />
-                
-              <span className="absolute -top-2 -right-2 bg-cyan-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                0
-              </span>
-            </Button>
-          </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleLogout}
+                disabled={logoutMutation.isPending}
+                className="h-9 w-9 rounded-full text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                title="Log out"
+              >
+                <LogOut className="w-4 h-4" />
+              </Button>
+            </div>
+          </>
+        ) : (
+          <div className="flex items-center gap-2">
+            <LoginDialogForm />
+            <RegisterDialogForm />
+          </div>
         )}
       </div>
-    </div>
-  )
-}
-
-function ListItem({
-  title,
-  children,
-  to,
-}: {
-  title: string;
-  children: React.ReactNode;
-  to: string;
-}) {
-  return (
-    <li>
-      <Link
-        to={to}
-        className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
-      >
-        <div className="text-sm font-medium leading-none">{title}</div>
-        <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-          {children}
-        </p>
-      </Link>
-    </li>
+    </nav>
   )
 }

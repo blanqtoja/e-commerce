@@ -40,8 +40,20 @@ const productSchema = new mongoose.Schema({
             message: 'Price has to be positive number'
         }
     },
-    category: String
-    // category: { type: Schema.Types.ObjectId, ref: 'Category', ref: "Category" } // uncomment later
+
+    categories: [{
+        type: String,
+        trim: true
+    }]
+
+    /*
+    category: {
+        type: Schema.Types.ObjectId,
+        ref: 'Category',
+        ref: "Category"
+    }
+    */
+    // category: String
 })
 
 export default mongoose.model("Product", productSchema);

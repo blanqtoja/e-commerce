@@ -2,7 +2,7 @@ import Order from '../models/order.js';
 import { NotFoundError, NoContentError, BadRequestError } from '../utils/errors.js';
 
 export async function listOrders() {
-  const orders = await Order.find();
+  const orders = await Order.find().populate('products.product');
   if (orders.length === 0) {
     throw new NoContentError('No orders');
   }
@@ -26,39 +26,12 @@ export async function updateOrderById(orderId, updates) {
   return order.updateWithRules(updates);
 }
 
-export async function listOrdersByStatus(name) {
-  const orders = await Order.find({ status: name });
+export async function listOrdersByStatus(statusId) {
+  const orders = await Order.find({ status: statusId });
   if (orders.length === 0) {
       throw new NoContentError('No matching orders');
   }
   return orders;
-}
-
-export async function cartByUser(userid) {
-  const orders = await Order.find({ status: 'NOT_APPROVED', username: userid }).populate('products.product');
-  console.log('Cart data:', JSON.stringify(orders, null, 2));
-  return orders;
-}
-
-export async function getAllOrdersForUser(userid) {
-  console.log('getAllOrdersForUser called with userid:', userid);
-  const orders = await Order.find({ username: userid }).populate('products.product').sort({ ack_date: -1 });
-  console.log('User orders:', orders);
-  return orders;
-}
-
-export async function listProductsFromOrder(orderId) {
-  const order = await Order.findById(orderId).populate('products');
-
-  if (!order) {
-    throw new Error('Order not found');
-  }
-
-  if (order.products.length === 0) {
-    return []; 
-  }
-
-  return order.products;
 }
 
 export async function addOpinion(orderId, text, stars) {
@@ -73,3 +46,28 @@ export async function addOpinion(orderId, text, stars) {
 
   return await order.addOpinion(text, stars);
 }
+
+export async function getUserNotApprovedOrders(userId) {
+  const orders = await Order.find({
+    username: userId,
+    status: 'NOT_APPROVED'
+  })
+  .populate('username')
+  .populate('products.product');
+  
+  if (orders.length === 0) {
+    throw new NoContentError('No NOT_APPROVED orders found');
+  }
+  
+  return orders;
+}
+
+export async function listUserHistory(userId) {
+  
+  return await Order.find({
+      username: userId, // username, to userId // todo: refactoring modelu user / order
+      status: { $ne: 'NOT_APPROVED' } // $ne = Not Equal - eliminujemy koszyki
+  })
+  .populate('products.product')
+  .sort({ ack_date: -1 });
+};

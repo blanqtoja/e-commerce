@@ -4,9 +4,8 @@ import {
     listOrdersByStatus,
     updateOrderById,
     addOpinion,
-    cartByUser,
-    getAllOrdersForUser,
-    listProductsFromOrder,
+    getUserNotApprovedOrders,
+    listUserHistory,
 } from '../services/orderService.js';
 import {
     StatusCodes,
@@ -34,22 +33,7 @@ export const updateOrder = asyncHandler(async (req, res) =>{
 });
 
 export const getOrdersByStatus = asyncHandler( async(req, res) =>{
-    const orders = await listOrdersByStatus(req.params.name);
-    return res.status(StatusCodes.OK).json(orders);
-});
-
-export const getCartUser = asyncHandler( async(req, res) =>{
-    const orders = await cartByUser(req.params.userid);
-    return res.status(StatusCodes.OK).json(orders);
-});
-
-export const getUserAllOrders = asyncHandler( async(req, res) =>{
-    const orders = await getAllOrdersForUser(req.params.userid);
-    return res.status(StatusCodes.OK).json(orders);
-});
-
-export const getProductsFromOrder = asyncHandler( async(req, res) =>{
-    const orders = await listProductsFromOrder(req.params.orderId);
+    const orders = await listOrdersByStatus(req.params.id);
     return res.status(StatusCodes.OK).json(orders);
 });
 
@@ -62,4 +46,18 @@ export const addOpinionToOrder = asyncHandler( async(req, res) =>{
     );
 
     return res.status(StatusCodes.CREATED).json(result);
+});
+
+export const getUserNotApprovedOrdersHandler = asyncHandler(async (req, res) => {
+    const userId = req.user.id;
+    const orders = await getUserNotApprovedOrders(userId);
+    return res.status(StatusCodes.OK).json(orders);
+});
+
+export const getUserOrdersHistory = asyncHandler(async (req, res) => {
+    const userId = req.user.id; 
+    console.log(userId);
+    
+    const orders = await listUserHistory(userId);
+    res.status(StatusCodes.OK).json(orders);
 });

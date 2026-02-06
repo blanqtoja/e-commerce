@@ -1,32 +1,43 @@
 export interface Product {
-    _id: string;
-    name: string;
-    price: number;
-    description: string;
-    imageUrl?: string; 
+  _id: string;
+  name: string;
+  price: string;
+  description: string;
+  imageUrl?: string;
+  categories: string[];
 }
 
-
+// TODO:
+// change Category interface for more advanced search and filtering
 export interface Category {
-  _id: string;
+  id: string;
   name: string;
   description: string;
 }
 
+export interface CartItem {
+  _id: string
+  amount: number
+  product: {
+    _id: string
+    name: string
+    price: number
+  }
+}
+
 export interface Opinion {
-  _id: string;
   text: string;
-  stars: string;
+  stars: number;
   createdAt: string;
+  _id?: string;
 }
 
 export interface Order {
-  _id: string;
-  status: string;
-  username: string;
+  opinions: Opinion[];
+  ack_date?: string;
   email: string;
   phone: string;
-  products: Product[];
-  opinions: Opinion[];
-
+  _id: string;
+  status: 'NEW' | 'APPROVED' | 'NOT_APPROVED' | 'COMPLETED' | 'CANCELED';
+  products: CartItem[];
 }
