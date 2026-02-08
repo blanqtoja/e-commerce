@@ -18,7 +18,7 @@ export const Route = createFileRoute('/_authed/admin/database')({
   component: AdminDatabasePage,
 })
 
-const seedFileSchema = z.object({
+export const seedFileSchema = z.object({
   users: z.array(z.object({
     email: z.string().email(),
     username: z.string().min(1),
