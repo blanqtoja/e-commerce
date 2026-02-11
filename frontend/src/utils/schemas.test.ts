@@ -1,12 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { z } from 'zod'
-
-const seedFileSchema = z.object({
-  users: z.array(z.object({ email: z.string().email() })).optional(),
-  products: z.array(z.any()).optional()
-}).refine(data => data.users || data.products, {
-    message: "Musisz podać users lub products"
-});
+import { registerSchema, seedFileSchema } from './schemas'
+import { Phone } from 'lucide-react'
 
 describe('Walidacja pliku JSON (Seed)', () => {
   it('powinien zaakceptować poprawny plik z użytkownikami', () => {
@@ -30,4 +24,74 @@ describe('Walidacja pliku JSON (Seed)', () => {
     const result = seedFileSchema.safeParse(invalidData)
     expect(result.success).toBe(false)
   })
+})
+
+describe('Validation of register schema', () => {
+  it('should accepts correct data (username, email, password)', ()=>{
+    const validData = {
+      username: 'correctUsername',
+      email: 'test@test.com',
+      password: 'zaq1@WSX'
+    }
+
+    const result = registerSchema.safeParse(validData)
+    expect(result.success).toBe(true)
+  }) 
+
+  
+  it('should not accepts empty data (username, email, password)', ()=>{
+    const noUsernameData = {
+      email: 'test@test.com',
+      password: 'zaq1@WSX'
+    }
+
+    const noEmailData = {
+      username: 'correctUsername',
+      password: 'zaq1@WSX'
+    }
+
+    const noPasswordData = {
+      username: 'correctUsername',
+      email: 'test@test.com',
+    }
+
+    const resultNoUsername = registerSchema.safeParse(noUsernameData)
+    expect(resultNoUsername.success).toBe(false)
+
+    const resultNoEmail = registerSchema.safeParse(noEmailData)
+    expect(resultNoEmail.success).toBe(false)
+
+    const resultNoPassword = registerSchema.safeParse(noPasswordData)
+    expect(resultNoPassword.success).toBe(false)
+  }) 
+
+
+  it('should rejects incorrect data (username, email, password)', ()=>{
+    const invalidUsernameData = {
+      username: 'e',
+      email: 'test@test.com',
+      password: 'zaq1@WSX'
+    }
+
+    const invalidEmailData = {
+      username: 'correctUsername',
+      email: 'test@test.com',
+      password: 'zaq1@WSX'
+    }
+
+    const invalidPasswordData = {
+      username: 'correctUsername',
+      email: 'test@test.com',
+      password: 'zaq'
+    }
+
+    const resultInvalidUsername = registerSchema.safeParse(invalidUsernameData)
+    expect(resultInvalidUsername.success).toBe(false)
+
+    const resultInvalidEmail = registerSchema.safeParse(invalidEmailData)
+    expect(resultInvalidEmail.success).toBe(false)
+
+    const resultInvalidPassword = registerSchema.safeParse(invalidPasswordData)
+    expect(resultInvalidPassword.success).toBe(false)
+  }) 
 })

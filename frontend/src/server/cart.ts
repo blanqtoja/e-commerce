@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { useAppSession } from '@/utils/session'
 import { Order, CartItem} from '@/components/types'
+import { approveOrderSchema, removeCartItemSchema, updateCartItemQuantitySchema } from '@/utils/schemas'
 
 export const getCartFn = createServerFn({ method: 'GET' }).handler(async () => {
   const session = await useAppSession()
@@ -19,12 +20,6 @@ export const getCartFn = createServerFn({ method: 'GET' }).handler(async () => {
   console.log('Cart orders body: ', res.body)
 
   return (await res.json()) as Order[]
-})
-
-const approveOrderSchema = z.object({
-  orderId: z.string(),
-  email: z.string().email("Invalid email format"),
-  phone: z.string().min(9, "The phone number is too short"),
 })
 
 export const approveOrderFn = createServerFn({ method: 'POST' })
@@ -55,11 +50,6 @@ export const approveOrderFn = createServerFn({ method: 'POST' })
   })
 
 // dodawanie przedmiotu do koszyka
-
-const addToCartSchema = z.object({
-  productId: z.string(),
-  amount: z.number().min(1).default(1)
-})
 
 //funkcja pozwalajaca na dodanie koszyka, jesli go nie ma
 export const createCartFn = createServerFn({ method: 'POST' })
@@ -154,10 +144,7 @@ export const addToCartFn = createServerFn({ method: 'POST' })
 
 // zmiana ilosc produktu
 export const updateCartItemQuantityFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({
-    productId: z.string(),
-    newAmount: z.number().min(1)
-  }))
+  .inputValidator(updateCartItemQuantitySchema)
   .handler(async ({ data }) => {
     const session = await useAppSession()
     const token = session.data.authToken
@@ -194,9 +181,7 @@ export const updateCartItemQuantityFn = createServerFn({ method: 'POST' })
 
   // usuwanie z koszyka
 export const removeCartItemFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({
-    productId: z.string()
-  }))
+  .inputValidator(removeCartItemSchema)
   .handler(async ({ data }) => {
     const session = await useAppSession()
     const token = session.data.authToken

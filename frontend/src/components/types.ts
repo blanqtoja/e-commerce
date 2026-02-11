@@ -1,3 +1,6 @@
+import { registerSchema } from "@/utils/schemas";
+import z from "zod";
+
 export interface Product {
   _id: string;
   name: string;
@@ -41,3 +44,5 @@ export interface Order {
   status: 'NEW' | 'APPROVED' | 'NOT_APPROVED' | 'COMPLETED' | 'CANCELED';
   products: CartItem[];
 }
+
+export type RegisterInput = z.infer<typeof registerSchema>
