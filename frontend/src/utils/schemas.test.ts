@@ -1,20 +1,36 @@
 import { describe, it, expect } from 'vitest'
-import { approveOrderSchema, registerSchema, seedFileSchema } from './schemas'
+import { addToCartSchema, approveOrderSchema, registerSchema, removeCartItemSchema, seedFileSchema, updateCartItemQuantitySchema, updateOrderStatusSchema } from './schemas'
 import z  from 'zod'
 
 function testInvalidCases(schema: z.ZodTypeAny, baseData: Record<string, any>, cases: Array<[Record<string, any>, string]>) {
   // $1 couses the second list item to be displayed as the test description
   it.each(cases)('should reject: $1', (overrideField, description) => {
-    const testData = { ...baseData, ...overrideField }
+    const isOverrideEmpty = Object.keys(overrideField).length === 0;
+    const testData = isOverrideEmpty ? {} : { ...baseData, ...overrideField }
     const result = schema.safeParse(testData)
     
     expect(result.success).toBe(false)
 
     if (!result.success) {
+      if (isOverrideEmpty) {
+        return 
+      }
+
       const errorKey = Object.keys(overrideField)[0]
       const errorPaths = result.error.issues.map(issue => issue.path[0])
+
       expect(errorPaths).toContain(errorKey)
     }
+  })
+}
+
+function testValidCases(schema: z.ZodTypeAny, cases: Array<[Record<string, any>, string]>) {
+  // $1 couses the second list item to be displayed as the test description
+  it.each(cases)('should accept: $1', (testData, description) => {
+    
+    const result = schema.safeParse(testData)
+    
+    expect(result.success).toBe(true)
   })
 }
 
@@ -26,15 +42,14 @@ describe('JSON file validation (Seed)', () => {
       password: 'zaq1@WSX'
     }]
   }
-    
-  it('should accept the correct user file', () => {
-    
-    const result = seedFileSchema.safeParse(validData)
-    expect(result.success).toBe(true)
-  })
+  
+  testValidCases(seedFileSchema, [
+    [validData, 'all flieds are correct']
+  ])
 
   testInvalidCases(seedFileSchema, validData, [
-    [{ users: [{ email: 'non-email' }] }, 'incorrect email format']
+    [{ users: [{ email: 'non-email' }] }, 'incorrect email format'],
+    [{}, 'empty object']
   ])
 })
 
@@ -45,9 +60,9 @@ describe('Validation of register schema', () => {
     password: 'zaq1@WSX'
   }
 
-  it('should accept correct data', () => {
-    expect(registerSchema.safeParse(validData).success).toBe(true)
-  })
+  testValidCases(registerSchema, [
+    [validData, 'all flieds are correct']
+  ])
 
   testInvalidCases(registerSchema, validData, [
     // USERNAME issues
@@ -64,6 +79,10 @@ describe('Validation of register schema', () => {
     [{ password: 'short' }, 'password is too short'],
     [{ password: 'onlylowercase' }, 'password has no uppercase'],
     [{ password: 'NoNumbersHere' }, 'password has no numbers'],
+
+    // empty obj
+    [{}, 'empty object']
+
   ])
 })
 
@@ -74,9 +93,9 @@ describe('Validation of approveOrderSchema', () => {
     phone: '+1 3053918398' // generated phone number
   }
 
-  it('should accept correct data', () => {
-    expect(approveOrderSchema.safeParse(validData).success).toBe(true)
-  })
+  testValidCases(approveOrderSchema, [
+    [validData, 'all flieds are correct']
+  ])
 
   testInvalidCases(approveOrderSchema, validData, [
     // orderId issue
@@ -90,5 +109,77 @@ describe('Validation of approveOrderSchema', () => {
     [{ phone: '123' }, 'phone is too short'],
     [{ phone: 'zaq' }, 'phone contains letters'],
     [{ phone: '+1 3000000000' }, 'phone is invalid, but proper format'],
+
+    // empty obj
+    [{}, 'empty object'],
+  ])
+})
+
+describe('Validation of addToCartSchema', () => {
+  const validData ={
+    productId: 'ID',
+    amount: 1
+  }
+
+  testValidCases(addToCartSchema, [
+    [validData, 'all flieds are correct'],
+    [{productId: 'ID'}, 'amount should be 1 by default'],
+  ])
+
+  testInvalidCases(addToCartSchema, validData, [
+    [{}, 'empty object'],
+  ])
+})
+
+describe('updateCartItemQuantitySchema validation', () => {
+  const validData ={
+    productId: 'ID',
+    newAmount: 1
+  }
+
+  testValidCases(updateCartItemQuantitySchema, [
+    [validData, 'all flieds are correct'],
+    [{productId: 'ID', newAmount: 2}, 'amount is required and minimum 1'],
+  ])
+
+  testInvalidCases(updateCartItemQuantitySchema, validData, [
+    [{}, 'empty object'],
+    [{newAmount: undefined}, 'amount is required'],
+    [{newAmount: 0}, 'amount is required and minimum 1'],
+  ])
+})
+
+describe('removeCartItemSchema validation', () => {
+  const validData ={
+    productId: 'ID',
+  }
+
+  testValidCases(removeCartItemSchema, [
+    [validData, 'all flieds are correct'],
+  ])
+
+  testInvalidCases(removeCartItemSchema, validData, [
+    [{}, 'empty object'],
+  ])
+})
+
+
+describe('updateOrderStatusSchema validation', () => {
+  const validData ={
+    orderId: 'ID',
+    newStatus: 'APPROVED'
+  }
+
+  testValidCases(updateOrderStatusSchema, [
+    [validData, '"approved" status'],
+    [{...validData, ...{newStatus: 'COMPLETED'}}, '"COMPLETED" status'],
+    [{...validData, ...{newStatus: 'CANCELED'}}, '"CANCELED" status'],
+    [{...validData, ...{newStatus: 'NOT_APPROVED'}}, '"NOT_APPROVED" status'],
+    [{...validData, ...{newStatus: 'NEW'}}, '"NEW" status'],
+  ])
+
+  testInvalidCases(updateOrderStatusSchema, validData, [
+    [{}, 'empty object'],
+    [{newStatus: 'not-a-status'}, 'invalid status value'],
   ])
 })
