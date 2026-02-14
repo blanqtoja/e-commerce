@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import validator from 'validator'
 
 export const seedFileSchema = z.object({
   users: z.array(z.object({
@@ -41,9 +42,9 @@ export const registerSchema = z.object({
 })
 
 export const approveOrderSchema = z.object({
-  orderId: z.string(),
+  orderId: z.string().min(1),
   email: z.email("Invalid email format"),
-  phone: z.string().min(9, "The phone number is too short"),
+  phone: z.string().min(9, "The phone number is too short").refine(validator.isMobilePhone), // todo: add localization
 })
 
 

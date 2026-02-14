@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { registerSchema, seedFileSchema } from './schemas'
-import z from 'zod'
+import { approveOrderSchema, registerSchema, seedFileSchema } from './schemas'
+import z  from 'zod'
 
-describe('Walidacja pliku JSON (Seed)', () => {
-  it('powinien zaakceptować poprawny plik z użytkownikami', () => {
+describe('JSON file validation (Seed)', () => {
+  it('should accept the correct user file', () => {
     const validData = {
       users: [{ 
         username: 'correctUsername',
@@ -15,15 +15,15 @@ describe('Walidacja pliku JSON (Seed)', () => {
     expect(result.success).toBe(true)
   })
 
-  it('powinien odrzucić pusty obiekt', () => {
+  it('should reject the empty object', () => {
     const emptyData = {}
     const result = seedFileSchema.safeParse(emptyData)
     expect(result.success).toBe(false)
   })
 
-  it('powinien odrzucić błędny email', () => {
+  it('should reject the incorrect email', () => {
     const invalidData = {
-      users: [{ email: 'nie-email' }]
+      users: [{ email: 'non-email' }]
     }
     const result = seedFileSchema.safeParse(invalidData)
     expect(result.success).toBe(false)
@@ -78,4 +78,53 @@ describe('Validation of register schema', () => {
         expect(z.treeifyError(result.error).properties).toHaveProperty(errorKey)
     }
   })
+})
+
+
+describe('Validation of approveOrderSchema', () => {
+  // happy way
+  it('should accept correct data', () => {
+    const validData = {
+      orderId: 'ID',
+      email: 'test@test.com',
+      phone: '+1 3053918398' // generated phone number
+    }
+
+    const result = approveOrderSchema.safeParse(validData)
+
+    expect(result.success).toBe(true)
+  })
+
+  
+  it.each([
+    // orderId issue
+    [{orderId: ''}, 'orderId is empty'],
+
+    // email issues
+    [{email: ''}, 'email is empty'],
+    [{email: 'not-an-email'}, 'email format is invalid'],
+    
+    // phone issues
+    [{phone: '123'}, 'phone is too short'],
+    [{phone: 'zaq'}, 'phone contains letters'],
+    [{phone: '+1 3000000000'}, 'phone is invalid, but propper format'],
+  ]) ('Should reject when %s (%s)', (overrideField, description) =>{
+    const baseData = {
+      orderId: 'ID',
+      email: 'test@test.com',
+      phone: '+1 3053918398'
+    }
+
+    const testData = {...baseData, ...overrideField}
+    const result = approveOrderSchema.safeParse(testData)
+
+    expect(result.success).toBe(false)
+
+    if(!result.success){
+      const errorKey = Object.keys(overrideField)[0]
+      expect(z.treeifyError(result.error).properties).toHaveProperty(errorKey)
+    }
+  } )
+
+
 })
