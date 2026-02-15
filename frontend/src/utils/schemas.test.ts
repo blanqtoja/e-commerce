@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { addProductSchema, addToCartSchema, approveOrderSchema, generateDescriptionSchema, getProductByIdSchema, registerSchema, removeCartItemSchema, seedFileSchema, updateCartItemQuantitySchema, updateOrderStatusSchema, updateProductSchema } from './schemas'
 import z  from 'zod'
-import { Description } from '@radix-ui/react-dialog';
 
 function testInvalidCases(schema: z.ZodTypeAny, baseData: Record<string, any>, cases: Array<[Record<string, any>, string]>) {
   // $1 couses the second list item to be displayed as the test description
@@ -18,20 +17,24 @@ function testInvalidCases(schema: z.ZodTypeAny, baseData: Record<string, any>, c
       }
 
       const errorKey = Object.keys(overrideField)[0]
-      const errorPaths = result.error.issues.map(issue => issue.path[0])
+      const errorPaths = result.error.issues.flatMap(issue => issue.path)
 
       expect(errorPaths).toContain(errorKey)
     }
   })
 }
 
-function testValidCases(schema: z.ZodTypeAny, cases: Array<[Record<string, any>, string]>) {
+function testValidCases(schema: z.ZodTypeAny, cases: Array<[Record<string, any>, string, Record<string, any>?]>) {
   // $1 couses the second list item to be displayed as the test description
-  it.each(cases)('should accept: $1', (testData, description) => {
+  it.each(cases)('should accept: $1', (testData, description, expectedData) => {
     
     const result = schema.safeParse(testData)
     
     expect(result.success).toBe(true)
+
+    if (result.success && expectedData) {
+      expect(result.data).toEqual(expectedData)
+    }
   })
 }
 
@@ -124,7 +127,7 @@ describe('Validation of addToCartSchema', () => {
 
   testValidCases(addToCartSchema, [
     [validData, 'all fields are correct'],
-    [{productId: 'ID'}, 'amount should be 1 by default'],
+    [{productId: 'ID'}, 'amount should be 1 by default', {productId: 'ID', amount: 1}],
   ])
 
   testInvalidCases(addToCartSchema, validData, [
@@ -173,10 +176,10 @@ describe('updateOrderStatusSchema validation', () => {
 
   testValidCases(updateOrderStatusSchema, [
     [validData, '"approved" status'],
-    [{...validData, ...{newStatus: 'COMPLETED'}}, '"COMPLETED" status'],
-    [{...validData, ...{newStatus: 'CANCELED'}}, '"CANCELED" status'],
-    [{...validData, ...{newStatus: 'NOT_APPROVED'}}, '"NOT_APPROVED" status'],
-    [{...validData, ...{newStatus: 'NEW'}}, '"NEW" status'],
+    [{...validData, newStatus: 'COMPLETED'}, '"COMPLETED" status'],
+    [{...validData, newStatus: 'CANCELED'}, '"CANCELED" status'],
+    [{...validData, newStatus: 'NOT_APPROVED'}, '"NOT_APPROVED" status'],
+    [{...validData, newStatus: 'NEW'}, '"NEW" status'],
   ])
 
   testInvalidCases(updateOrderStatusSchema, validData, [
@@ -199,8 +202,8 @@ describe('updateProductSchema validation', () => {
 
   testValidCases(updateProductSchema, [
     [validData, 'correct: id, name, price; only required'],
-    [{...validData, ...{description: 'description'}}, 'description included'],
-    [{...validData, ...{description: 'description', categories: ['category1', 'category2']}}, 'description and categories included'],
+    [{...validData, description: 'description'}, 'description included'],
+    [{...validData, description: 'description', categories: ['category1', 'category2']}, 'description and categories included'],
   ])
 
   testInvalidCases(updateProductSchema, validData,[
