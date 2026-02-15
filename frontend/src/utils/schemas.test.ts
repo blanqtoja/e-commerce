@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { addToCartSchema, approveOrderSchema, registerSchema, removeCartItemSchema, seedFileSchema, updateCartItemQuantitySchema, updateOrderStatusSchema } from './schemas'
+import { addProductSchema, addToCartSchema, approveOrderSchema, generateDescriptionSchema, getProductByIdSchema, registerSchema, removeCartItemSchema, seedFileSchema, updateCartItemQuantitySchema, updateOrderStatusSchema, updateProductSchema } from './schemas'
 import z  from 'zod'
+import { Description } from '@radix-ui/react-dialog';
 
 function testInvalidCases(schema: z.ZodTypeAny, baseData: Record<string, any>, cases: Array<[Record<string, any>, string]>) {
   // $1 couses the second list item to be displayed as the test description
@@ -44,7 +45,7 @@ describe('JSON file validation (Seed)', () => {
   }
   
   testValidCases(seedFileSchema, [
-    [validData, 'all flieds are correct']
+    [validData, 'all fields are correct']
   ])
 
   testInvalidCases(seedFileSchema, validData, [
@@ -61,7 +62,7 @@ describe('Validation of register schema', () => {
   }
 
   testValidCases(registerSchema, [
-    [validData, 'all flieds are correct']
+    [validData, 'all fields are correct']
   ])
 
   testInvalidCases(registerSchema, validData, [
@@ -94,7 +95,7 @@ describe('Validation of approveOrderSchema', () => {
   }
 
   testValidCases(approveOrderSchema, [
-    [validData, 'all flieds are correct']
+    [validData, 'all fields are correct']
   ])
 
   testInvalidCases(approveOrderSchema, validData, [
@@ -122,7 +123,7 @@ describe('Validation of addToCartSchema', () => {
   }
 
   testValidCases(addToCartSchema, [
-    [validData, 'all flieds are correct'],
+    [validData, 'all fields are correct'],
     [{productId: 'ID'}, 'amount should be 1 by default'],
   ])
 
@@ -138,7 +139,7 @@ describe('updateCartItemQuantitySchema validation', () => {
   }
 
   testValidCases(updateCartItemQuantitySchema, [
-    [validData, 'all flieds are correct'],
+    [validData, 'all fields are correct'],
     [{productId: 'ID', newAmount: 2}, 'amount is required and minimum 1'],
   ])
 
@@ -155,7 +156,7 @@ describe('removeCartItemSchema validation', () => {
   }
 
   testValidCases(removeCartItemSchema, [
-    [validData, 'all flieds are correct'],
+    [validData, 'all fields are correct'],
   ])
 
   testInvalidCases(removeCartItemSchema, validData, [
@@ -181,5 +182,79 @@ describe('updateOrderStatusSchema validation', () => {
   testInvalidCases(updateOrderStatusSchema, validData, [
     [{}, 'empty object'],
     [{newStatus: 'not-a-status'}, 'invalid status value'],
+  ])
+})
+
+describe('getProductByIdSchema validation', () => {
+  testValidCases(getProductByIdSchema, [[{productId: 'ID'}, 'string ID']])
+  testInvalidCases(getProductByIdSchema, {}, [[{}, 'empty object']])
+})
+
+describe('updateProductSchema validation', () => {
+  const validData = {
+    id: 'ID',
+    name: 'Name',
+    price: 2.0,
+  }
+
+  testValidCases(updateProductSchema, [
+    [validData, 'correct: id, name, price; only required'],
+    [{...validData, ...{description: 'description'}}, 'description included'],
+    [{...validData, ...{description: 'description', categories: ['category1', 'category2']}}, 'description and categories included'],
+  ])
+
+  testInvalidCases(updateProductSchema, validData,[
+    [{}, 'empty object'],
+    [{name: ''}, 'empty name'],
+    [{price: 0.0}, 'too low price'],
+    [{price: -0.01}, 'negative price'],
+    [{categories: 'category'}, 'categories not as an array'],
+  ])
+})
+
+describe('addProductSchema validation', () => {
+  const validData = {
+    name: 'Name',
+    description: 'description',
+    price: 2.0,
+    weight: 1.5,
+  }
+
+  testValidCases(addProductSchema, [
+    [validData, 'only required'],
+    [{...validData, categories: ['category1', 'category2']}, 'categories included'],
+  ])
+
+  testInvalidCases(addProductSchema, validData,[
+    [{}, 'empty object'],
+    [{name: ''}, 'empty name'],
+    [{description: ''}, 'empty description'],
+    [{price: 0.0}, 'too low price'],
+    [{price: -0.01}, 'negative price'],
+    [{weight: 0.0}, 'too low weight'],
+    [{weight: -0.01}, 'negative weight'],
+    [{categories: 'category'}, 'categories not as an array'],
+  ])
+})
+
+describe('generateDescriptionSchema validation', () => {
+  const validData = {
+    name: 'Name',
+  }
+
+  testValidCases(generateDescriptionSchema, [
+    [validData, 'required only'],
+    [{...validData, price: 2.0}, 'price included'],
+    [{...validData, weight: 1.5}, 'weight included'],
+    [{...validData, categories: 'category1, category2'}, 'categories included'],
+  ])
+
+  testInvalidCases(generateDescriptionSchema, validData,[
+    [{}, 'empty object'],
+    [{name: ''}, 'empty name'],
+    [{price: 0.0}, 'too low price'],
+    [{price: -0.01}, 'negative price'],
+    [{weight: 0.0}, 'too low weight'],
+    [{weight: -0.01}, 'negative weight'],
   ])
 })

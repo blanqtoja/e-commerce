@@ -80,7 +80,7 @@ export const getProductByIdSchema = z.object({
 export const updateProductSchema = z.object({
   id: z.string(),
   name: z.string().min(1, "Name is required"),
-  price: z.number().min(0.01, "The price must be positive"),
+  price: z.number().positive("The price must be positive"),
   description: z.string().optional(),
   categories: z.array(z.string()).optional()
 })
@@ -95,8 +95,8 @@ export const addProductSchema = z.object({
 })
 
 export const generateDescriptionSchema = z.object({
-  name: z.string(),
-  price: z.any().optional(),
-  weight: z.any().optional(),
+  name: z.string().min(1, "Name is required"),
+  price: z.number().positive("The price must be positive").optional(),
+  weight: z.number().positive("The weight must be positive").optional(),
   categories: z.string().optional()
 })
