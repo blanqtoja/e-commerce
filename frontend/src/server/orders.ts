@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { useAppSession } from '@/utils/session'
 import { Order } from '@/components/types'
 import z from 'zod'
+import { addOpinionSchema, updateOrderStatusSchema } from '@/utils/schemas'
 
 export const getUserOrdersHistoryFn = createServerFn({ method: 'GET' }).handler(async () => {
   const session = await useAppSession()
@@ -45,10 +46,7 @@ export const getAllOrdersFn = createServerFn({ method: 'GET' }).handler(async ()
 })
 
 export const updateOrderStatusFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({
-    orderId: z.string(),
-    newStatus: z.enum(['APPROVED', 'COMPLETED', 'CANCELED', 'NOT_APPROVED', 'NEW'])
-  }))
+  .inputValidator(updateOrderStatusSchema)
   .handler(async ({ data }) => {
     const session = await useAppSession()
 
@@ -68,12 +66,6 @@ export const updateOrderStatusFn = createServerFn({ method: 'POST' })
 
     return { success: true }
   })
-
-const addOpinionSchema = z.object({
-  orderId: z.string(),
-  text: z.string().min(1, "The content of the opinion is required"),
-  stars: z.number().min(1).max(5)
-})
 
 export const addOpinionFn = createServerFn({ method: 'POST' })
   .inputValidator(addOpinionSchema)

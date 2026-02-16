@@ -3,7 +3,6 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import { Database, Trash2, Upload, FileJson, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
-import { z } from 'zod'
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,35 +16,6 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 export const Route = createFileRoute('/_authed/admin/database')({
   component: AdminDatabasePage,
 })
-
-const seedFileSchema = z.object({
-  users: z.array(z.object({
-    email: z.string().email(),
-    username: z.string().min(1),
-    password: z.string().min(1),
-    role: z.enum(['ADMIN', 'CLIENT']).optional()
-  })).optional(),
-  
-  categories: z.array(z.object({
-    name: z.string().min(1)
-  })).optional(),
-  
-  products: z.array(z.object({
-    name: z.string().min(1),
-    price: z.number().positive(),
-    description: z.string().optional(),
-    weight: z.number().positive().optional(),
-    category: z.union([z.string(), z.object({ name: z.string() })]).optional(),
-    categories: z.array(z.string()).optional()
-  })).optional(),
-  
-  orders: z.array(z.any()).optional()
-}).refine(data => {
-    return data.users?.length || data.categories?.length || data.products?.length || data.orders?.length;
-}, {
-    message: "The JSON file must contain at least one non-empty array: users, categories, products, or orders"
-});
-
 
 function AdminDatabasePage() {
   const router = useRouter()

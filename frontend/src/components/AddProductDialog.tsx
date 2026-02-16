@@ -268,7 +268,10 @@ export function AddProductDialog() {
 
               <div className="flex flex-wrap gap-2 mb-1">
                 {selectedCategories.map((cat) => (
-                  <Badge key={cat} variant="secondary" className="bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border-emerald-500/30 pl-2 pr-1 py-1">
+                  <Badge key={cat} variant="secondary" 
+                    className="bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border-emerald-500/30 pl-2 pr-1 py-1"
+                    data-testid={`category-badge-${cat}`}
+                  >
                     {cat}
                     <button type="button" onClick={() => removeCategory(cat)} className="ml-1 hover:text-white">
                       <X className="w-3 h-3" />

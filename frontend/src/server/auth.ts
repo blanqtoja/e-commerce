@@ -1,20 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { redirect } from '@tanstack/react-router'
 import { useAppSession } from '../utils/session'
-import { z } from 'zod'
-
-const registerSchema = z.object({
-  username: z.string()
-    .min(3, "Username must be at least 3 characters long")
-    .max(20, "Username can be up to 20 characters long"),
-  email: z.string()
-    .email("Incorrect email address format"),
-  password: z.string()
-    .min(8, "Password must be at least 8 characters long")
-    .regex(/[A-Z]/, "The password must contain at least one uppercase letter")
-    .regex(/[0-9]/, "The password must contain at least one number"),
-})
-export type RegisterInput = z.infer<typeof registerSchema>
+import { registerSchema } from '@/utils/schemas';
 
 export const loginFn = createServerFn({ method: 'POST' })
   .inputValidator((data: { email: string; password: string }) => data)
