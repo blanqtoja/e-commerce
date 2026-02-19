@@ -18,6 +18,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start"
 import { registerFn } from "@/server/auth"
 import { Loader2, UserPlus } from "lucide-react"
+import { registerSchema } from "@/utils/schemas"
+import { toast } from "sonner"
 
 export default function RegisterDialogForm() {
 
@@ -63,6 +65,13 @@ export default function RegisterDialogForm() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
+    const result = registerSchema.safeParse(registerFormState);
+  
+    if (!result.success) {
+      toast.error("Invalid data. Please check the form.");
+      return;
+    }
     registerMutation.mutate({ data: registerFormState });
   };
 
