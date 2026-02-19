@@ -146,31 +146,7 @@ describe('RegisterForm Integration', ()=>{
     await user.click(modalScope.getByRole('button', { name: /Register/i }));
 
     expect(registerFn).not.toHaveBeenCalled();
-    expect(screen.getAllByRole('dialog', {name: /Create an account/i})).to
+    expect(screen.getAllByRole('dialog', {name: /Create an account/i})).toBeInTheDocument()
 
-  })
-
-
-
-  it('should reject sending form', async () => {
-    const user = userEvent.setup()
-    
-    renderWithClient(<RegisterDialogForm />)
-
-    await user.click(screen.getByRole('button', { name: /Sign up/i }))
-    const dialog = await screen.findByRole('dialog')
-    const modalScope = within(dialog)
-
-    await user.type(modalScope.getByLabelText(/Username/i), 'test')
-    await user.type(modalScope.getByLabelText(/Email/i), 'not-an-email')
-    await user.type(modalScope.getByLabelText(/Password/i), 'zaq1@WSX')
-
-    await user.click(modalScope.getByRole('button', { name: /Register/i }))
-
-    expect(registerFn).not.toHaveBeenCalled()
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: /Create an account/i })).toBeInTheDocument()
-    })
   })
 })

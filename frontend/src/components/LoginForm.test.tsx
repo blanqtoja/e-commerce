@@ -103,4 +103,44 @@ describe('LoginDialogForm Integration', ()=>{
     })
   })
 
+  it('Error Path: should reject login and display error message', async () => {
+    const user = userEvent.setup()
+    
+    vi.mocked(loginFn).mockResolvedValue({ error: 'Incorrect login details' })
+
+    renderWithClient(<LoginDialogForm />)
+
+    const triggerBtn = screen.getByRole('button', { name: /Log in/i })
+    await user.click(triggerBtn)
+
+    const dialog = await screen.findByRole('dialog')
+    const modalScope = within(dialog)
+    
+    const emailInput = modalScope.getByLabelText(/Email/i)
+    const passwordInput = modalScope.getByLabelText(/Password/i)
+    const submitBtn = modalScope.getByRole('button', { name: /Log in/i })
+
+    await user.type(emailInput, 'wrong@test.com')
+    await user.type(passwordInput, 'badpassword')
+
+    await user.click(submitBtn)
+
+    await waitFor(() => {
+      expect(loginFn).toHaveBeenCalledWith(
+        {
+          data: {
+            email: 'wrong@test.com',
+            password: 'badpassword',
+          }
+        },
+        expect.anything() 
+      )
+    })
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/Incorrect login details/i)
+    })
+
+    expect(screen.getByRole('dialog', { name: /welcome back/i })).toBeInTheDocument()
+  })
 })
