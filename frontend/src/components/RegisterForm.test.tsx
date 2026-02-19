@@ -5,6 +5,7 @@ import { registerFn } from "@/server/auth";
 import userEvent from '@testing-library/user-event';
 import RegisterDialogForm from "./RegisterForm";
 import { UserPlus } from "lucide-react";
+import { email } from "zod";
 
 vi.mock('@/server/auth', () => ({
   registerFn: vi.fn()
@@ -109,6 +110,50 @@ describe('RegisterForm Integration', ()=>{
   })
 
 
+  // all invalid cases are tested in src/test/schemas.test.ts
+  const invalidTestCases = [
+    {
+      scenario: 'invalid email format',
+      username: 'test',
+      email: 'not-an-email',
+      password: 'zaq1@WSX',
+    },
+    {
+      scenario: 'too short password',
+      username: 'test',
+      email: 'test@test.com',
+      password: 'zaq',
+    },
+    {
+      scenario: 'too short username',
+      username: 'te',
+      email: 'test@test.com',
+      password: 'zaq1@WSX',
+    }
+  ]
+
+  it.each(invalidTestCases)('should reject sending form due to: $scenario', async({username, email, password}) => {
+    const user = userEvent.setup();
+    
+    renderWithClient(<RegisterDialogForm/>);
+
+    await user.click(screen.getByRole('button', {name: /Sign up/i}));
+    const dialog = screen.getByRole('dialog');
+    const modalScope = within(dialog);
+
+    if(username) await user.type(modalScope.getByLabelText(/Username/i), username);
+    if(email) await user.type(modalScope.getByLabelText(/Email/i), email);
+    if(password) await user.type(modalScope.getByLabelText(/Password/i), password);
+
+    await user.click(modalScope.getByRole('button', { name: /Register/i }));
+
+    expect(registerFn).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('dialog', {name: /Create an account/i})).to
+
+  })
+
+
+
   it('should reject sending form', async () => {
     const user = userEvent.setup()
     
@@ -126,26 +171,8 @@ describe('RegisterForm Integration', ()=>{
 
     expect(registerFn).not.toHaveBeenCalled()
 
-    expect(screen.getByRole('dialog', { name: /Create an account/i })).toBeInTheDocument()
-  })
-
-  it('should reject sending form with invalid password', async () => {
-    const user = userEvent.setup()
-    
-    renderWithClient(<RegisterDialogForm />)
-
-    await user.click(screen.getByRole('button', { name: /Sign up/i }))
-    const dialog = await screen.findByRole('dialog')
-    const modalScope = within(dialog)
-
-    await user.type(modalScope.getByLabelText(/Username/i), 'test')
-    await user.type(modalScope.getByLabelText(/Email/i), 'test@test.com')
-    await user.type(modalScope.getByLabelText(/Password/i), 'zaq')
-
-    await user.click(modalScope.getByRole('button', { name: /Register/i }))
-
-    expect(registerFn).not.toHaveBeenCalled()
-
-    expect(screen.getByRole('dialog', { name: /Create an account/i })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /Create an account/i })).toBeInTheDocument()
+    })
   })
 })
