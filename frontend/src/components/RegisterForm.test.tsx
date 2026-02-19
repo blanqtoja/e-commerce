@@ -4,8 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerFn } from "@/server/auth";
 import userEvent from '@testing-library/user-event';
 import RegisterDialogForm from "./RegisterForm";
-import { UserPlus } from "lucide-react";
-import { email } from "zod";
 
 vi.mock('@/server/auth', () => ({
   registerFn: vi.fn()
