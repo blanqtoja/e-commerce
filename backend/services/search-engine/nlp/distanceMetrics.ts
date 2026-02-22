@@ -4,7 +4,7 @@ export abstract class DistanceMetric {
   public abstract calcDistance(vector1: number[], vector2: number[]): number;
 }
 
-export class EuclidesMetric extends DistanceMetric {
+export class EuclideanMetric extends DistanceMetric {
   public override calcDistance(vector1: number[], vector2: number[]): number {
     if (vector1.length != vector2.length) {
       throw new Error("Vectors have different lengths");

@@ -1,4 +1,4 @@
-import { Tokenizer } from "./tokenizer";
+import { Tokenizer } from "./tokenizer.ts";
 
 export abstract class Extractor {
   public abstract fit(dataset: TrainingItem[]): void;
