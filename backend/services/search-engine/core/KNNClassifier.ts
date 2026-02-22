@@ -1,4 +1,5 @@
 import { BoW } from "../nlp/bow";
+import { DistanceMetric } from "../nlp/distanceMetrics";
 import { Tokenizer } from "../nlp/tokenizer";
 
 // we expect text with a label eg. electronics
@@ -20,11 +21,13 @@ export class KNNClassifier {
 
   private tokenizer: Tokenizer;
   private extractionAlg: BoW;
+  private metric: DistanceMetric;
 
-  constructor (k: number, tokenizer: Tokenizer, extractionAlg: BoW){
+  constructor (k: number, tokenizer: Tokenizer, extractionAlg: BoW, metric: DistanceMetric){
     this.k = k;
     this.tokenizer = tokenizer;
     this.extractionAlg = extractionAlg;
+    this.metric = metric;
   }
 
   public train(dataset: TrainingItem[]): void{
@@ -50,5 +53,46 @@ export class KNNClassifier {
         label: item.label
       };
     });
+  }
+
+  public predict(queryText: string): string{
+    if (!queryText) {
+      throw new Error ('Empty query text');
+    }
+
+    const tokenizedText = this.tokenizer.tokenize(queryText);
+
+    const countered = this.extractionAlg.count(tokenizedText);
+    // vector represents query text
+    const vector = this.extractionAlg.vectorize(countered, this.vocabulary)
+  
+    // calculating all distances
+    const sortedDistances = this.trainingData.map( item => {
+      return{
+        distance: this.metric.calcDistance(vector, item.vector),
+        label: item.label
+      };
+    }).sort((a, b) => a.distance - b.distance);
+
+    const firstKNeighbour = sortedDistances.slice(0, this.k);
+
+    let countsLabel = new Map<string, number>();
+    for(const neigh of firstKNeighbour){
+        // get val of key, otherwise take 1
+        countsLabel.set(neigh.label, (countsLabel.get(neigh.label) || 0) + 1);
+    }
+
+    
+    let predictedLabel = '';
+    let maxVotes = -1;
+
+    for (const [label, count] of countsLabel.entries()) {
+        if (count > maxVotes) {
+            maxVotes = count;
+            predictedLabel = label;
+        }
+    }
+    
+    return predictedLabel;
   }
 }
