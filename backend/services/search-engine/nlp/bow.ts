@@ -1,7 +1,9 @@
 import { Tokenizer } from "./tokenizer";
 
-export class Extractor {
-  constructor(){}
+export abstract class Extractor {
+  public abstract fit(dataset: TrainingItem[]): void;
+  public abstract transform(dataset: TrainingItem[]): { vector: number[], label: string }[];
+  public abstract transformSingle(text: string): number[];
 }
 
 export interface TrainingItem {
@@ -73,5 +75,19 @@ export class BoW extends Extractor{
     });
 
     return labeledVectors;
+  }
+
+  public transformSingle(text: string){
+    if (this.vocabulary.length === 0) {
+        throw new Error("Vocabulary is empty. Call fit() first");
+    }
+
+    if (!text) {
+        throw new Error("Text is empty");
+    }
+
+    const tokens = this.tokenizer.tokenize(text);
+    const countered = this.count(tokens);
+    return this.vectorize(countered, this.vocabulary);
   }
 }
