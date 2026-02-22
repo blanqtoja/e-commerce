@@ -1,10 +1,23 @@
 import { BoW } from "../nlp/bow";
 import { Tokenizer } from "../nlp/tokenizer";
 
+// we expect text with a label eg. electronics
+export interface TrainingItem {
+  text: string;
+  label: string;
+}
+
+// stores vector and label (vector and class)
+export interface LabeledVector {
+  vector: number[];
+  label: string;
+}
+
 export class KNNClassifier {
   private k: number;
-  private vocabulary: string[];
-  private vectors: number[][];
+  private vocabulary: string[] = [];
+  private trainingData: LabeledVector[] = [];
+
   private tokenizer: Tokenizer;
   private extractionAlg: BoW;
 
@@ -14,31 +27,28 @@ export class KNNClassifier {
     this.extractionAlg = extractionAlg;
   }
 
-  public train(...trainingTexts: string[][]){
+  public train(dataset: TrainingItem[]): void{
     // tokenization
-    const allTokens = new Array<string[]>
-
-    const texts = trainingTexts.flat();
-    for(const text of texts){
-      allTokens.push( this.tokenizer.tokenize(text));
-    }
+    const tokenizedItems = dataset.map( item => {
+      return {
+        label: item.label,
+        tokens: this.tokenizer.tokenize(item.text)
+      };
+    })
 
     //build vocab
-    const vocab = this.extractionAlg.createVocabulary(...allTokens)
+    const allTokensArrays = tokenizedItems.map(item => item.tokens)
+    this.vocabulary = this.extractionAlg.createVocabulary(...allTokensArrays);
 
-    // vectorization of all training texts
-    const vectors = new Array<number[]>;
+    // vectorization - change tokens to vector
+    this.trainingData = tokenizedItems.map(item => {
+      const countered = this.extractionAlg.count(item.tokens);
+      const featureVector = this.extractionAlg.vectorize(countered, this.vocabulary);
 
-    for ( const tokens of allTokens) {
-      const countered = this.extractionAlg.count(tokens);
-      vectors.push(this.extractionAlg.vectorize(countered, vocab))
-    }
-    
-
-    // save vocab and vectors with labels
-    this.vocabulary = vocab;
-    this.vectors = vectors; // there is no labels
+      return {
+        vector: featureVector,
+        label: item.label
+      };
+    });
   }
-
-
 }
