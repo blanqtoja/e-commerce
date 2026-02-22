@@ -1,27 +1,77 @@
-// BoW opiera się o częstotliwość występowania jakiegośwyrazu w tekście.
-// potrzebuję zrobić funkcję, która przechodzi po wszystkich wyrazach i zlicza je w dict - obj js
-// na wiki pisali tez cos o hashowaniu zeby oszczedzic pamiec
+import { Tokenizer } from "./tokenizer";
 
-export class BoW {
-    public count(tokens: string[]): Map<string, number> {
-        let counts = new Map<string, number>();
+export class Extractor {
+  constructor(){}
+}
 
-        for(const token of tokens){
-            // get val of key, otherwise take 1
-            counts.set(token, (counts.get(token) || 0) + 1);
-        }
+export interface TrainingItem {
+  text: string;
+  label: string;
+}
 
-        return counts; 
+export class BoW extends Extractor{
+  private vocabulary: string[] = [];
+
+  private tokenizer: Tokenizer;
+
+  constructor(tokenizer: Tokenizer){
+    super();
+    this.tokenizer = tokenizer;
+  }
+
+  public count(tokens: string[]): Map<string, number> {
+    let counts = new Map<string, number>();
+
+    for(const token of tokens){
+      // get val of key, otherwise take 1
+      counts.set(token, (counts.get(token) || 0) + 1);
     }
 
-    public createVocabulary(...allTokens: string[][]): string[]{
-        const mergedTokens = allTokens.flat();
-        const uniqueTokens = new Set<string>(mergedTokens);
+    return counts; 
+  }
 
-        return Array.from(uniqueTokens).sort();
-    }
+  public createVocabulary(...allTokens: string[][]): string[]{
+    const mergedTokens = allTokens.flat();
+    const uniqueTokens = new Set<string>(mergedTokens);
 
-    public vectorize(countedTokens: Map<string, number>, vocabulary: string[]): number[] {
-        return vocabulary.map(word => countedTokens.get(word) || 0);
-    }
+    return Array.from(uniqueTokens).sort();
+  }
+
+  public vectorize(countedTokens: Map<string, number>, vocabulary: string[]): number[] {
+    return vocabulary.map(word => countedTokens.get(word) || 0);
+  }
+
+  private tokenizeItems(dataset: TrainingItem[]) {
+    return dataset.map( item => {
+        return {
+            label: item.label,
+            tokens: this.tokenizer.tokenize(item.text)
+        };
+    })
+  }
+
+  public fit(dataset: TrainingItem[]){
+    const tokenizedItems = this.tokenizeItems(dataset)
+
+    //build vocab
+    const allTokensArrays = tokenizedItems.map(item => item.tokens)
+    this.vocabulary = this.createVocabulary(...allTokensArrays);
+  }
+
+  public transform(dataset: TrainingItem[]){
+    const tokenizedItems = this.tokenizeItems(dataset)
+
+    // vectorization - change tokens to vector
+    const labeledVectors = tokenizedItems.map(item => {
+      const countered = this.count(item.tokens);
+      const featureVector = this.vectorize(countered, this.vocabulary);
+
+      return {
+          vector: featureVector,
+          label: item.label
+      };
+    });
+
+    return labeledVectors;
+  }
 }
