@@ -1,6 +1,6 @@
 import { SearchEngine } from "./search-engine";
 import { listProducts } from "./productService.js";
-import { EuclideanMetric, ManhattanMetric } from "./search-engine/nlp/distanceMetrics.js";
+import { EuclideanMetric, ManhattanMetric, CzebyszewMetric } from "./search-engine/nlp/distanceMetrics.js";
 import { BoW, TfIdf } from "./search-engine/nlp/extractor.js";
 import { Tokenizer } from "./search-engine/nlp/tokenizer.js";
 import { KNNClassifier } from "./search-engine/core/KNNClassifier.js";
