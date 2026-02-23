@@ -1,30 +1,68 @@
 import { SearchEngine } from "./search-engine";
 import { listProducts } from "./productService.js";
+import { EuclideanMetric } from "./search-engine/nlp/distanceMetrics.js";
+import { BoW, TfIdf } from "./search-engine/nlp/extractor.js";
+import { Tokenizer } from "./search-engine/nlp/tokenizer.js";
+import { KNNClassifier } from "./search-engine/core/KNNClassifier.js";
 
 // search engine has to be singleton
 
-const searchEngine = new SearchEngine(process.env.Kneighbour || 3); //todo: remove magicnumber
+const K_NEIGHBOURS = parseInt(process.env.K_NEIGHBOURS) || 3;
+
+const tokenizer = new Tokenizer("en");
+
+let METRIC;
+switch (process.env.METRIC) {
+  case "euklidean":
+    METRIC = new EuclideanMetric();
+    break;
+  // case 'czebyszef':
+  //   METRIC = new CzebyszefMetric();
+  //   break;
+  default:
+    METRIC = new EuclideanMetric();
+    break;
+}
+
+let EXTRACTOR;
+switch (process.env.EXTRACTOR) {
+  case "bow":
+    EXTRACTOR = new BoW(tokenizer);
+    break;
+  case "tfidf":
+  default:
+    EXTRACTOR = new TfIdf(tokenizer);
+    break;
+}
+
+const searchEngine = new SearchEngine(
+  K_NEIGHBOURS,
+  METRIC,
+  EXTRACTOR,
+  new KNNClassifier(K_NEIGHBOURS),
+);
 let isReady = false;
 
-export const initializeSearchEngine = async() => {
+export const initializeSearchEngine = async () => {
   try {
     const products = await listProducts();
 
     // transform products to TrainingItem
-    const traingData = products.map(product => ({
-        text: `${product.name} ${product.description || ''}`,
-        label: Array.isArray(product.categories) ? product.categories[0] : (product.categories || 'Other')
+    const traingData = products.map((product) => ({
+      text: `${product.name} ${product.description || ""}`,
+      label: Array.isArray(product.categories)
+        ? product.categories[0]
+        : product.categories || "Other",
     }));
 
     searchEngine.initEngine(traingData);
     isReady = true;
-  }
-  catch (e){
-    throw new Error(e)
+  } catch (e) {
+    throw new Error(e);
   }
 };
 
 export const performSearch = (query) => {
-  if(!isReady) throw Error('Engine is not ready');
+  if (!isReady) throw Error("Engine is not ready");
   return searchEngine.search(query);
-}
+};

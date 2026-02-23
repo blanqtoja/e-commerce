@@ -11,7 +11,13 @@ export interface TrainingItem {
   label: string;
 }
 
-export class BoW extends Extractor{
+export abstract class ExtractorWithTokenizer {
+  public abstract fit(dataset: TrainingItem[]): void;
+  public abstract transform(dataset: TrainingItem[]): { vector: number[], label: string }[];
+  public abstract transformSingle(text: string): number[];
+}
+
+export class BoW extends ExtractorWithTokenizer{
   private vocabulary: string[] = [];
 
   private tokenizer: Tokenizer;
@@ -113,18 +119,6 @@ export class TfIdf extends Extractor{
     })
   }
 
-  public countAppearence(term:string, documents: string[][]): number {
-    let cnt = 0;
-
-    for(const doc of documents){
-      if(doc.includes(term)) {
-        cnt++;
-      }
-    }
-
-    return cnt; 
-  }
-
   public createVocabulary(...allTokens: string[][]): string[]{
     const mergedTokens = allTokens.flat();
     const uniqueTokens = new Set<string>(mergedTokens);
@@ -138,7 +132,7 @@ export class TfIdf extends Extractor{
     this.vocabulary = this.createVocabulary(...allTokensArrays);
     
     const dfMap = new Map<string, number>();
-    for( const docTokens in allTokensArrays){
+    for( const docTokens of allTokensArrays){
         const uniqueTokensInDoc = new Set(docTokens);
 
         // if doesnt exist yet, it creates a new key in dfMap. If exists, iterate number
@@ -157,10 +151,61 @@ export class TfIdf extends Extractor{
   }
 
 
-  public transform(dataset: TrainingItem[]): { vector: number[]; label: string; }[] {
-    throw new Error("Method not implemented.");
+  public count(tokens: string[]): Map<string, number> {
+    let counts = new Map<string, number>();
+
+    for(const token of tokens){
+      // get val of key, otherwise take 1
+      counts.set(token, (counts.get(token) || 0) + 1);
+    }
+
+    return counts; 
   }
+
+  public vectorize(tokens: string[]): number[] {
+    const textMap = this.count(tokens);
+
+      const totalNoTokens = tokens.length;
+
+      const vector: number[] = [];
+
+      for (const term of this.vocabulary){
+        let tf = textMap.get(term) || 0;
+
+        if (tf != 0) {
+          tf /= totalNoTokens; // frequency
+
+          const idf = this.idfMap.get(term) || 0;
+          
+          tf *= idf;
+        }
+
+        vector.push(tf);
+      } 
+      return vector;
+  }
+
+  public transform(dataset: TrainingItem[]): { vector: number[]; label: string; }[] {
+    const tokenizedItems = this.tokenizeItems(dataset);
+
+    return tokenizedItems.map(item => {
+      return {
+          vector: this.vectorize(item.tokens),
+          label: item.label
+      };
+    });
+  }
+
   public transformSingle(text: string): number[] {
-    throw new Error("Method not implemented.");
+    if (this.vocabulary.length === 0) {
+        throw new Error("Vocabulary is empty. Call fit() first");
+    }
+
+    if (!text) {
+        throw new Error("Text is empty");
+    }
+
+    const tokens = this.tokenizer.tokenize(text);
+    return this.vectorize(tokens);
   }
 }

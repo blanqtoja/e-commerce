@@ -6,6 +6,11 @@ export interface LabeledVector {
   label: string;
 }
 
+export abstract class Classifier{
+  public abstract train(dataset: LabeledVector[]): void;
+  public abstract predict(targetVector: number[]): string;
+}
+
 export class KNNClassifier {
   private k: number;
   private trainingData: LabeledVector[] = [];

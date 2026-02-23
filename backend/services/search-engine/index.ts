@@ -1,28 +1,28 @@
-import { KNNClassifier } from "./core/KNNClassifier.ts";
-import { BoW, type TrainingItem } from "./nlp/bow.ts";
-import { EuclideanMetric } from "./nlp/distanceMetrics.ts";
-import { Tokenizer } from "./nlp/tokenizer.ts";
+import { Classifier } from "./core/KNNClassifier.ts";
+import { DistanceMetric } from "./nlp/distanceMetrics.ts";
+import { ExtractorWithTokenizer, type TrainingItem  } from "./nlp/extractor.ts";
 
 export class SearchEngine{
-  private tokenizer = new Tokenizer();
-  private textExtractor = new BoW(this.tokenizer);
+  private textExtractor: ExtractorWithTokenizer;
+  private metric: DistanceMetric;
+  private classifier: Classifier;
   
-  private knn: KNNClassifier;
-  
-  constructor(k: number = 3) {
-    this.knn = new KNNClassifier(k, new EuclideanMetric());
+  constructor(metric: DistanceMetric, textExtractor: ExtractorWithTokenizer,, classifier: Classifier) {
+    this.metric = metric;
+    this.textExtractor = textExtractor;
+    this.classifier = classifier;
   }
   
   public initEngine(trainingData: TrainingItem[]){
     this.textExtractor.fit(trainingData);
     const vectorizedTrainingData = this.textExtractor.transform(trainingData);
 
-    this.knn.train(vectorizedTrainingData);
+    this.classifier.train(vectorizedTrainingData);
   }
 
   public search(text: string){
     const queryVector = this.textExtractor.transformSingle(text);
-    const result = this.knn.predict(queryVector);
+    const result = this.classifier.predict(queryVector);
 
     return result;
   }
