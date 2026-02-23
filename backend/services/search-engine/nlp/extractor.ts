@@ -1,3 +1,4 @@
+import { StringMetrics } from "./stringMetrics.ts";
 import { Tokenizer } from "./tokenizer.ts";
 
 export abstract class Extractor {
@@ -12,20 +13,51 @@ export interface TrainingItem {
 }
 
 export abstract class ExtractorWithTokenizer {
+  protected vocabulary: string[] = [];
+  protected tokenizer: Tokenizer;
+  protected readonly WORD_CORRECTION_THRESHOLD = 2;
+
+  constructor(tokenizer: Tokenizer){
+    this.tokenizer = tokenizer;
+  }
+
+
+  protected correctTypo(rawTokens: string[]) {
+    if (this.vocabulary.length === 0) {
+      return rawTokens; 
+    }
+
+    return rawTokens.map( token => {
+      if(this.vocabulary.includes(token)){
+        return token;
+      }
+        
+      let bestMatch = token;
+      let minDistance = Infinity;
+
+      for(const word of this.vocabulary){
+        const distance = StringMetrics.levenshteinSimilarity(token, word)
+        
+        if (distance < minDistance && distance <= this.WORD_CORRECTION_THRESHOLD) {
+          minDistance = distance;
+          bestMatch = word;
+          
+          if (minDistance === 1) {
+            break; 
+          }
+        }
+      }
+
+      return bestMatch;
+    });
+  }
+  
   public abstract fit(dataset: TrainingItem[]): void;
   public abstract transform(dataset: TrainingItem[]): { vector: number[], label: string }[];
   public abstract transformSingle(text: string): number[];
 }
 
 export class BoW extends ExtractorWithTokenizer{
-  private vocabulary: string[] = [];
-
-  private tokenizer: Tokenizer;
-
-  constructor(tokenizer: Tokenizer){
-    super();
-    this.tokenizer = tokenizer;
-  }
 
   public count(tokens: string[]): Map<string, number> {
     let counts = new Map<string, number>();
@@ -92,23 +124,17 @@ export class BoW extends ExtractorWithTokenizer{
         throw new Error("Text is empty");
     }
 
-    const tokens = this.tokenizer.tokenize(text);
-    const countered = this.count(tokens);
+    const rawTokens = this.tokenizer.tokenize(text);
+    const correctedTokens = this.correctTypo(rawTokens);
+
+    const countered = this.count(correctedTokens);
     return this.vectorize(countered, this.vocabulary);
   }
 }
 
 
-export class TfIdf extends Extractor{
-  private tokenizer: Tokenizer;
-
-  private vocabulary: string[] = [];
+export class TfIdf extends ExtractorWithTokenizer{
   private idfMap: Map<string, number> = new Map();
-
-  constructor(tokenizer: Tokenizer){
-    super();
-    this.tokenizer = tokenizer;
-  }
 
   private tokenizeItems(dataset: TrainingItem[]) {
     return dataset.map( item => {
@@ -205,7 +231,9 @@ export class TfIdf extends Extractor{
         throw new Error("Text is empty");
     }
 
-    const tokens = this.tokenizer.tokenize(text);
-    return this.vectorize(tokens);
+    const rawTokens = this.tokenizer.tokenize(text);
+    const correctedTokens = this.correctTypo(rawTokens);
+
+    return this.vectorize(correctedTokens);
   }
 }
