@@ -3,16 +3,16 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 
 import { connectDB, closeDB } from './db.js'
-import geminiRouter from "./routers/geminiRoutes.js";
 import { errorHandler } from "./utils/errorHandler.js";
 import registerRoutes from "./routers/index.js";
 import {ensureAdmin} from './config/initAdmin.js';
 import cookieParser from "cookie-parser";
+import { initializeSearchEngine } from "./services/aiSearch.service.js";
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT
+const PORT = process.env.PORT || 3000;
 
 // Initialize app
 async function initializeApp() {
@@ -33,6 +33,7 @@ async function initializeApp() {
     app.use(errorHandler);
     
     await ensureAdmin();
+    await initializeSearchEngine();
 }
 
 // Only start server if not in test mode
@@ -40,14 +41,17 @@ if (process.env.NODE_ENV !== 'test') {
     await initializeApp();
     
     // Server connecting
-    app.listen(PORT, "0.0.0.0", () => {
+    const server = app.listen(PORT, "0.0.0.0", () => {
         console.log(`Serwer on port: ${PORT}`);
     });
     
     // Closing connection to DB
     process.on('SIGINT', async () => {
+        server.close(async () => {
+            await closeDB(); 
+            process.exit(0);
+        });
         closeDB();
-        process.exit(0);
     });
 } else {
     // In test mode, just initialize without starting server

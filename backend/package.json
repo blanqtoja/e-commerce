@@ -21,6 +21,8 @@
     "supertest": "^7.1.4"
   },
   "scripts": {
-    "test": "NODE_ENV=test node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
+    "test": "NODE_ENV=test node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "dev": "tsx watch index.js",
+    "start": "node index.js"
   }
 }
