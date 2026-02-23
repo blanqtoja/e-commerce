@@ -132,7 +132,7 @@ export class TfIdf extends Extractor{
     return Array.from(uniqueTokens).sort();
   }
   
-  public calcIDF(dataset: TrainingItem[]): Map<string, number>{
+  public fit(dataset: TrainingItem[]): void{
     const tokenizedItems = this.tokenizeItems(dataset)
     const allTokensArrays = tokenizedItems.map(item => item.tokens)
     this.vocabulary = this.createVocabulary(...allTokensArrays);
@@ -148,20 +148,15 @@ export class TfIdf extends Extractor{
     }
     
     const totalNoDocs = allTokensArrays.length;
-    const IDFMap = new Map<string, number>();
     for (const term of this.vocabulary){
       // calc idf for each term
-      IDFMap.set(term, Math.log10( totalNoDocs / (dfMap.get(term) || 1) ));
+      const df = dfMap.get(term) || 1;
+      const idf = Math.log10( totalNoDocs / df );
+      this.idfMap.set(term, idf);
     }
-
-    this.idfMap = IDFMap;
-    return IDFMap;
   }
 
 
-  public fit(dataset: TrainingItem[]): void {
-    throw new Error("Method not implemented.");
-  }
   public transform(dataset: TrainingItem[]): { vector: number[]; label: string; }[] {
     throw new Error("Method not implemented.");
   }
