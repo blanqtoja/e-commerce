@@ -1,4 +1,4 @@
-import { performSmartSearch } from '../services/aiSearch.service';
+import { performSearch } from '../services/aiSearch.service.js';
 
 export const searchProducts = async (req, res) => {
     try {
@@ -8,7 +8,7 @@ export const searchProducts = async (req, res) => {
             return res.status(400).json({ message: "There is no query 'q'" });
         }
 
-        const predictedCategory = performSmartSearch(searchQuery);
+        const predictedCategory = performSearch(searchQuery);
 
         //todo: return all products in predicted category. Product model needs a refactoring
 

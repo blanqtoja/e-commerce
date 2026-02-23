@@ -1,8 +1,8 @@
 import express from 'express';
 import { searchProducts } from '../controllers/searchEngine.controller.js';
 
-const router = express.Router();
+const searchRouter = express.Router();
 
-router.get('/', searchProducts);
+searchRouter.get('/', searchProducts);
 
-export default router;
+export default searchRouter;
