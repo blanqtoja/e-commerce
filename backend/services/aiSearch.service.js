@@ -36,11 +36,10 @@ switch (process.env.EXTRACTOR) {
 }
 
 const searchEngine = new SearchEngine(
-  K_NEIGHBOURS,
-  METRIC,
   EXTRACTOR,
-  new KNNClassifier(K_NEIGHBOURS),
+  new KNNClassifier(K_NEIGHBOURS, METRIC),
 );
+
 let isReady = false;
 
 export const initializeSearchEngine = async () => {
