@@ -2,7 +2,7 @@ import Product from "../models/product.js";
 import { NoContentError, NotFoundError } from "../utils/errors.js";
 
 export async function listProducts() {
-    const products = Product.find();
+    const products = await Product.find();
     if (products.length == 0) {
         throw NoContentError('No products');
     }
