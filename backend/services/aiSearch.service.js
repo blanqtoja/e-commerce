@@ -1,6 +1,6 @@
 import { SearchEngine } from "./search-engine";
 import { listProducts } from "./productService.js";
-import { EuclideanMetric } from "./search-engine/nlp/distanceMetrics.js";
+import { EuclideanMetric, ManhattanMetric } from "./search-engine/nlp/distanceMetrics.js";
 import { BoW, TfIdf } from "./search-engine/nlp/extractor.js";
 import { Tokenizer } from "./search-engine/nlp/tokenizer.js";
 import { KNNClassifier } from "./search-engine/core/KNNClassifier.js";
@@ -16,9 +16,12 @@ switch (process.env.METRIC) {
   case "euklidean":
     METRIC = new EuclideanMetric();
     break;
-  // case 'czebyszef':
-  //   METRIC = new CzebyszefMetric();
-  //   break;
+  case 'czebyszew':
+    METRIC = new CzebyszewMetric();
+    break;
+  case 'manhattan':
+    METRIC = new ManhattanMetric();
+    break;
   default:
     METRIC = new EuclideanMetric();
     break;
