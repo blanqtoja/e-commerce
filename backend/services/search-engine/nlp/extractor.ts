@@ -97,7 +97,7 @@ export class TfIdf extends Extractor{
   private tokenizer: Tokenizer;
 
   private vocabulary: string[] = [];
-  private idfMap: Map<string, number>;
+  private idfMap: Map<string, number> = new Map();
 
   constructor(tokenizer: Tokenizer){
     super();
@@ -125,10 +125,6 @@ export class TfIdf extends Extractor{
     return cnt; 
   }
 
-  public getAmountDocuments(documents: string[][]): number {
-    return documents.length;
-  }
-
   public createVocabulary(...allTokens: string[][]): string[]{
     const mergedTokens = allTokens.flat();
     const uniqueTokens = new Set<string>(mergedTokens);
@@ -138,21 +134,24 @@ export class TfIdf extends Extractor{
   
   public calcIDF(dataset: TrainingItem[]): Map<string, number>{
     const tokenizedItems = this.tokenizeItems(dataset)
-
     const allTokensArrays = tokenizedItems.map(item => item.tokens)
     this.vocabulary = this.createVocabulary(...allTokensArrays);
     
-    const containingMap = new Map<string, number>();
-    for (const term of this.vocabulary){
-      // count apperience of term in each doc
-      containingMap.set(term, this.countAppearence(term, allTokensArrays));
-    }
+    const dfMap = new Map<string, number>();
+    for( const docTokens in allTokensArrays){
+        const uniqueTokensInDoc = new Set(docTokens);
 
-    const totalNoDocs = this.getAmountDocuments(allTokensArrays);
+        // if doesnt exist yet, it creates a new key in dfMap. If exists, iterate number
+        for (const term of uniqueTokensInDoc){
+          dfMap.set(term, (dfMap.get(term) || 0) + 1);
+        }
+    }
+    
+    const totalNoDocs = allTokensArrays.length;
     const IDFMap = new Map<string, number>();
     for (const term of this.vocabulary){
       // calc idf for each term
-      IDFMap.set(term, Math.log10( totalNoDocs / (containingMap.get(term) || 1) ));
+      IDFMap.set(term, Math.log10( totalNoDocs / (dfMap.get(term) || 1) ));
     }
 
     this.idfMap = IDFMap;
