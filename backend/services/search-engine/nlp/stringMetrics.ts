@@ -6,7 +6,7 @@
 
 export class StringMetrics {
 
-  public jaccardSimilarity(tokenSet1: Set<string>, tokenSet2: Set<string>): number {
+  public static jaccardSimilarity(tokenSet1: Set<string>, tokenSet2: Set<string>): number {
     if (tokenSet1.size === 0 && tokenSet2.size === 0) return 1;
     if (tokenSet1.size === 0 || tokenSet2.size === 0) return 0;
 
@@ -17,7 +17,7 @@ export class StringMetrics {
   }
 
   // Function to calculate Levenshtein distance using two matrix rows
-  public levenshteinSimilarity(str1: string, str2: string) {
+  public static levenshteinSimilarity(str1: string, str2: string) {
     const m = str1.length;
     const n = str2.length;
 
