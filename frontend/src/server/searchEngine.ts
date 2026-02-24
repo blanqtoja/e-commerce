@@ -6,7 +6,6 @@ export const predictCategoryFn = createServerFn({ method: 'GET' })
 
     // const formatedQuery = q.regex()
     console.log('prediction')
-    console.log(data.keyWords)
     const response = await fetch(`http://localhost:3000/search?q=${data.keyWords}`)
 
     if (!response.ok) {
@@ -14,5 +13,6 @@ export const predictCategoryFn = createServerFn({ method: 'GET' })
     }
     
     const resArr = await response.json()
+    console.log(resArr['aiCategory'])
     return resArr['aiCategory']
   })

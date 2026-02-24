@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -23,10 +23,10 @@ import { NavMenu } from '@/components/NavMenu'
 import { getProductsFn } from '@/server/products'
 import { getCurrentUserFn } from '@/server/auth'
 import { getCategoriesFn } from '@/server/categories'
-import { predictCategoryFn } from '@/server/searchEngine'
 import type { Product } from '@/components/types'
 import { AddProductDialog } from '@/components/AddProductDialog'
 import DOMPurify from "isomorphic-dompurify";
+import { predictCategoryFn } from '@/server/searchEngine'
 
 export const Route = createFileRoute('/')({
   component: ProductsComponent,
@@ -47,32 +47,37 @@ function ProductsComponent() {
     queryKey: ['categories'],
     queryFn: () => getCategoriesFn(),
   })
-  
-  const [keyWords, setKeyWords] = useState<string>('')
+
   const [priceLimit, setPriceLimit] = useState<string>('')
   const [operator, setOperator] = useState<'above' | 'below'>('above')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
 
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const predictQuery = useQuery({
+    queryKey: ['predict', searchQuery],
+    queryFn: () => predictCategoryFn({ data: { keyWords: searchQuery } }),
+    enabled: searchQuery.length > 2, // search if there is more than 3 chars
+    gcTime: 1000 * 60 * 5,
+  })
+
+  if (predictQuery.data && predictQuery.data !== selectedCategory) {
+    setSelectedCategory(predictQuery.data);
+  }
+
   const allProducts = productsQuery.data || []
-
-  const { data: predictedCategory } = useQuery({
-    queryKey: ['predict', keyWords],
-    queryFn: () => predictCategoryFn({ data: { keyWords } }),
-    enabled: keyWords.length > 2 && selectedCategory === 'ALL',
-    staleTime: 1000 * 5,
-  });
-
-  useEffect(() => {
-    if (predictedCategory !== '' && predictedCategory !== 'ALL') {
-      setSelectedCategory(predictedCategory);
-    }
-    else {
-      setSelectedCategory('ALL')
-    }
-  }, [predictedCategory]);
-
   const filteredProducts = allProducts.filter((p: Product) => {
-    
+
+    const effectiveCategory = (searchQuery.length > 2 && predictQuery.data) 
+      ? predictQuery.data 
+      : selectedCategory
+
+    if (effectiveCategory !== 'ALL') {
+      if (!p.categories || !p.categories.includes(effectiveCategory)) {
+        return false
+      }
+    }
+
     if (selectedCategory !== 'ALL') {
       if (!p.categories || !p.categories.includes(selectedCategory)) {
         return false
@@ -86,6 +91,19 @@ function ProductsComponent() {
 
     return operator === 'above' ? price > limit : price < limit
   })
+
+  // category was choosen by user
+  const handleCategoryChange = (val: string) => {
+    setSelectedCategory(val)
+    setSearchQuery('')
+  }
+
+  const handleSearchChange = (val: string) => {
+    setSearchQuery(val)
+    if (val.length > 0 && selectedCategory !== 'ALL') {
+      setSelectedCategory('ALL')
+    }
+  }
 
   const resetFilters = () => {
     setPriceLimit('')
@@ -134,21 +152,24 @@ function ProductsComponent() {
       <section className="py-8 px-6 max-w-7xl mx-auto">
         <div className="flex flex-wrap items-center gap-4 mb-8 p-4 bg-slate-800/30 border border-slate-700 rounded-xl backdrop-blur-sm">
 
-          
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Search</span>
-            <Input
-              type="text"
-              placeholder="search by key word"
-              onChange={(e) => setKeyWords(e.target.value)}
-              className="w-40 bg-slate-900/50 border-slate-700 text-white focus:ring-cyan-500"
-            />
+            <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Search & Predict</span>
+            <div className="relative">
+              <Input
+                placeholder="Type to predict category..."
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className={`w-64 bg-slate-900/50 border-slate-700 text-white focus:ring-cyan-500 ${predictQuery.isFetching ? 'border-cyan-500' : ''}`}
+              />
+              {predictQuery.isFetching && (
+                <div className="absolute right-3 top-2.5 animate-spin h-4 w-4 border-2 border-cyan-500 border-t-transparent rounded-full" />
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-slate-400 uppercase ml-1">Category</span>
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-48 bg-slate-900/50 border-slate-700 text-white">
+            <Select value={selectedCategory} onValueChange={handleCategoryChange}>              <SelectTrigger className="w-48 bg-slate-900/50 border-slate-700 text-white">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-700 text-white">
