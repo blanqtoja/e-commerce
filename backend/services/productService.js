@@ -4,7 +4,7 @@ import { NoContentError, NotFoundError } from "../utils/errors.js";
 export async function listProducts() {
     const products = await Product.find();
     if (products.length == 0) {
-        throw NoContentError('No products');
+        throw new NoContentError('No products');
     }
     return products;
 }

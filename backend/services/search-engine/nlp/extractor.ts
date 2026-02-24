@@ -1,5 +1,5 @@
-import { StringMetrics } from "./stringMetrics.ts";
-import { Tokenizer } from "./tokenizer.ts";
+import { StringMetrics } from "./stringMetrics.js";
+import { Tokenizer } from "./tokenizer.js";
 
 export abstract class Extractor {
   public abstract fit(dataset: TrainingItem[]): void;

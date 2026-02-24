@@ -1,5 +1,5 @@
-import { Classifier } from "./core/KNNClassifier.ts";
-import { ExtractorWithTokenizer, type TrainingItem  } from "./nlp/extractor.ts";
+import { Classifier } from "./core/KNNClassifier.js";
+import { ExtractorWithTokenizer, type TrainingItem  } from "./nlp/extractor.js";
 
 export class SearchEngine{
   private textExtractor: ExtractorWithTokenizer;

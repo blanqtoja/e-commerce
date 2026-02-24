@@ -7,6 +7,8 @@
 import request from 'supertest';
 import app from '../server.js';
 import mongoose from 'mongoose';
+import {reinitializeSearchEngine} from '../services/aiSearch.service.js';
+import Product from "../models/product.js";
 
 let clientToken;
 let adminToken;
@@ -151,6 +153,44 @@ describe('Gemini AI', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain('<');
   }, 20000);
+});
+
+describe('AI Search / KNN', () => {
+
+
+  
+  beforeAll(async () => {    
+    await Product.create([
+      { name: 'Laptop Pro', description: 'Mocny laptop do gier', categories: "Elektronika", price: 5000, weight:1 },
+      { name: 'Smartfon', description: 'Telefon z dobrym aparatem', categories: "Elektronika", price: 2000, weight:1 },
+      { name: 'Myszka', description: 'Myszka bezprzewodowa gamingowa', categories: "Elektronika", price: 200, weight:1 }
+    ]);
+
+    await reinitializeSearchEngine();
+  });
+
+  it('should return a predicted category for a given search query', async () => {
+    const res = await request(app)
+      .get('/search')
+      .query({ q: 'gaming%20laptop' });
+
+    expect(res.statusCode).toBe(200);
+    
+    console.log(res.body)
+    expect(res.body).toHaveProperty('query');
+    expect(res.body).toHaveProperty('aiCategory');
+    
+    expect(res.body.aiCategory).toBeDefined();
+    expect(typeof res.body.aiCategory).toBe('string');
+  });
+
+  it('should handle empty search queries gracefully', async () => {
+    const res = await request(app)
+      .get('/search')
+      .query({ q: '' });
+
+    expect([400, 200]).toContain(res.statusCode); 
+  });
 });
 
 afterAll(async () => {
