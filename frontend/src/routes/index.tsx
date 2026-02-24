@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -52,12 +52,14 @@ function ProductsComponent() {
   const [operator, setOperator] = useState<'above' | 'below'>('above')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
 
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchInput, setSearchInput] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const predictQuery = useQuery({
-    queryKey: ['predict', searchQuery],
-    queryFn: () => predictCategoryFn({ data: { keyWords: searchQuery } }),
-    enabled: searchQuery.length > 2, // search if there is more than 3 chars
+    queryKey: ['predict', debouncedQuery],
+    queryFn: () => predictCategoryFn({ data: { keyWords: debouncedQuery } }),
+    enabled: debouncedQuery.length > 2, 
     gcTime: 1000 * 60 * 5,
   })
 
@@ -65,7 +67,7 @@ function ProductsComponent() {
     setSelectedCategory(predictQuery.data);
   }
 
-  const effectiveCategory = (searchQuery.length > 2 && predictQuery.data) 
+  const effectiveCategory = (debouncedQuery.length > 2 && predictQuery.data) 
     ? predictQuery.data 
     : selectedCategory;
 
@@ -87,21 +89,32 @@ function ProductsComponent() {
   // category was choosen by user
   const handleCategoryChange = (val: string) => {
     setSelectedCategory(val)
-    setSearchQuery('')
+    setSearchInput('')
+    setDebouncedQuery('')
   }
 
   const handleSearchChange = (val: string) => {
-    setSearchQuery(val)
-    if (val.length > 0 && selectedCategory !== 'ALL') {
-      setSelectedCategory('ALL')
+    setSearchInput(val)
+
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
     }
+
+    debounceTimerRef.current = setTimeout(() => {
+      setDebouncedQuery(val)
+      
+      if (val.length > 0 && selectedCategory !== 'ALL') {
+        setSelectedCategory('ALL')
+      }
+    }, 500)
   }
 
   const resetFilters = () => {
     setPriceLimit('')
     setOperator('above')
     setSelectedCategory('ALL')
-    setSearchQuery('')
+    setSearchInput('')
+    setDebouncedQuery('')
   }
 
   if (productsQuery.isPending || userQuery.isPending) {
@@ -150,7 +163,7 @@ function ProductsComponent() {
             <div className="relative">
               <Input
                 placeholder="Type to predict category..."
-                value={searchQuery}
+                value={searchInput}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 className={`w-64 bg-slate-900/50 border-slate-700 text-white focus:ring-cyan-500 ${predictQuery.isFetching ? 'border-cyan-500' : ''}`}
               />
