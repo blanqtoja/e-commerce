@@ -65,32 +65,24 @@ function ProductsComponent() {
     setSelectedCategory(predictQuery.data);
   }
 
-  const allProducts = productsQuery.data || []
+  const effectiveCategory = (searchQuery.length > 2 && predictQuery.data) 
+    ? predictQuery.data 
+    : selectedCategory;
+
+  const allProducts = productsQuery.data || [];
   const filteredProducts = allProducts.filter((p: Product) => {
-
-    const effectiveCategory = (searchQuery.length > 2 && predictQuery.data) 
-      ? predictQuery.data 
-      : selectedCategory
-
     if (effectiveCategory !== 'ALL') {
       if (!p.categories || !p.categories.includes(effectiveCategory)) {
-        return false
+        return false;
       }
     }
 
-    if (selectedCategory !== 'ALL') {
-      if (!p.categories || !p.categories.includes(selectedCategory)) {
-        return false
-      }
-    }
+    if (!priceLimit || isNaN(Number(priceLimit))) return true;
+    const limit = Number(priceLimit);
+    const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price;
 
-    if (!priceLimit || isNaN(Number(priceLimit))) return true
-
-    const limit = Number(priceLimit)
-    const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price
-
-    return operator === 'above' ? price > limit : price < limit
-  })
+    return operator === 'above' ? price > limit : price < limit;
+  });
 
   // category was choosen by user
   const handleCategoryChange = (val: string) => {
@@ -109,6 +101,7 @@ function ProductsComponent() {
     setPriceLimit('')
     setOperator('above')
     setSelectedCategory('ALL')
+    setSearchQuery('')
   }
 
   if (productsQuery.isPending || userQuery.isPending) {
