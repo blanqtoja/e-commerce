@@ -1,4 +1,4 @@
-import { DistanceMetric } from "../nlp/distanceMetrics.ts";
+import { DistanceMetric } from "../nlp/distanceMetrics.js";
 
 // stores vector and label (vector and class)
 export interface LabeledVector {

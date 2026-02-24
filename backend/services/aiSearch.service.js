@@ -49,6 +49,11 @@ export const initializeSearchEngine = async () => {
   try {
     const products = await listProducts();
 
+    if (!products || products.length === 0) {
+      console.warn("Search engine initialized with empty database");
+      return; 
+    }
+
     // transform products to TrainingItem
     const traingData = products.map((product) => ({
       text: `${product.name} ${product.description || ""}`,
@@ -60,11 +65,17 @@ export const initializeSearchEngine = async () => {
     searchEngine.initEngine(traingData);
     isReady = true;
   } catch (e) {
-    throw new Error(e);
+    // throw new Error(e);
+    console.error("Search engine init failed:", e);
   }
 };
 
 export const performSearch = (query) => {
   if (!isReady) throw Error("Engine is not ready");
   return searchEngine.search(query);
+};
+
+export const reinitializeSearchEngine = async () => {
+  isReady = false;
+  await initializeSearchEngine();
 };
