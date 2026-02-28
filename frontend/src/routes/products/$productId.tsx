@@ -172,8 +172,8 @@ function ProductPage() {
               
               <div className="flex flex-wrap gap-2 mb-6">
                 {product.categories?.map((cat) => (
-                  <Badge key={cat} variant="secondary" className="bg-slate-800 text-cyan-400 border-slate-700 hover:bg-cyan-900/50">
-                    {cat}
+                  <Badge key={cat._id} variant="secondary" className="bg-slate-800 text-cyan-400 border-slate-700 hover:bg-cyan-900/50">
+                    {cat.name}
                   </Badge>
                 ))}
               </div>

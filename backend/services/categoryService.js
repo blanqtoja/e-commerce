@@ -8,3 +8,7 @@ export async function createCategory(payload) {
     const category = new Category(payload);
     return category.save();
 }
+
+export async function getCategoriesByNames(searchNames) {
+    return Category.find({ name: { $in: searchNames } });
+}

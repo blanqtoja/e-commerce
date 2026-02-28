@@ -245,11 +245,11 @@ function ProductsComponent() {
                       <div className="flex flex-wrap gap-1 mt-1">
                         {product.categories?.map((cat) => (
                           <Badge
-                            key={cat}
+                            key={cat._id}
                             variant="secondary"
                             className="bg-slate-800 text-cyan-400 border-slate-700 text-[10px] uppercase transition-colors hover:bg-cyan-500 hover:text-white"
                           >
-                            {cat}
+                            {cat.name}
                           </Badge>
                         ))}
                       </div>

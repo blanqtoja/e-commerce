@@ -10,7 +10,7 @@ export const getProductsFn = createServerFn({ method: 'GET' })
     if (!response.ok) {
       throw new Error('Failed product fetch')
     }
-
+    
     const data: Product[] = await response.json()
     return data
   })
@@ -76,7 +76,7 @@ export const addProductFn = createServerFn({ method: 'POST' })
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${session.data.authToken}`
       },
-      body: JSON.stringify(data)
+      body: JSON.stringify(data) // post names of categories, backend resolve names to _id. if there is no existing category, it creates new one
     })
 
     if (!res.ok) {

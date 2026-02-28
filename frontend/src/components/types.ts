@@ -7,15 +7,14 @@ export interface Product {
   price: string;
   description: string;
   imageUrl?: string;
-  categories: string[];
+  categories: Category[];
 }
 
 // TODO:
 // change Category interface for more advanced search and filtering
 export interface Category {
-  id: string;
+  _id: string;
   name: string;
-  description: string;
 }
 
 export interface CartItem {
