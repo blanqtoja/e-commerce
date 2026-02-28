@@ -15,7 +15,8 @@ export async function createProduct(payload) {
 }
 
 export async function getProductById(productId) {
-    const product = Product.findById(productId);
+    const product = await Product.findById(productId).populate('categories.category');
+    console.log('product: ', product.categories)
     if(!product){
         throw new NotFoundError(`Product ${productId} not found`);
     }

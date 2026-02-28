@@ -20,10 +20,10 @@ export const postGenerate = asyncHandler(async (req, res) =>{
         throw new NotFoundError(`Product ${productId} not found`);
     }
 
-    const { name, description, price, weight, category } = product;
+    const { name, description, price, weight, categories } = product;
 
     const prompt = `Generate only description about this product. Base on these informations:
-                    name: ${name}; description: ${description}; price: ${price}; weight: ${weight}; category: ${category};
+                    name: ${name}; description: ${description}; price: ${price}; weight: ${weight}; categories: ${categories};
                     You have to use HTML tags with SEO requirements`;
 
     const pageContent = await generateContentGemini(prompt);

@@ -6,34 +6,36 @@ import { ItemAlreadyExist } from "../utils/errors.js";
 import bcrypt from "bcryptjs";
 
 export async function initProducts(data) {
-    const result = [];
-    
     const existingProductsCount = await Product.countDocuments();
     
-    if (existingProductsCount === 0) {
-        if(data.products?.length) {
-            for (const productData of data.products){
-                if(productData.category){
-                    // find category by name
-                    const catName = typeof productData.category === 'object' ? productData.category.name : productData.category;
-                    const category = await Category.findOne({name: catName});
-                    
-                    // if category was found, assign it to productData
-                    if(category) {
-                        productData.category = category._id; 
-                    }
-                }
-                result.push(await Product.create(productData));
-            }
-        }
-    }
-    else {
-        throw new ItemAlreadyExist('Products already exist in DB. To import products, DB should be empty or contain no products.');
+    if (existingProductsCount > 0) {
+        throw new ItemAlreadyExist('Products already exist in DB.');
     }
 
+    if (!data.products?.length) return [];
+
+    const productPromises = data.products.map(async (productData) => {
+        
+        if (productData.categories?.length) {
+            const categoryIds = await Promise.all(
+                productData.categories.map(async (cat) => {
+                    const catName = typeof cat === 'object' ? cat.name : cat;
+                    const foundCategory = await Category.findOne({ name: catName });
+                    return foundCategory ? foundCategory._id : null;
+                })
+            );
+
+            productData.categories = categoryIds.filter(id => id !== null);
+        }
+
+        return Product.create(productData);
+    });
+
+    const result = await Promise.all(productPromises);
     return result;
 }
 
+// todo: replace loops by map
 export async function initItems(data) {
     const adminEmail = process.env.DEFAULT_ADMIN_EMAIL;
 
@@ -71,19 +73,9 @@ export async function initItems(data) {
         results.categories = created.length;
     }
 
+    // remember categories have to exist in db to create products, so before calling initProducts(), resolse promises
     if(data.products?.length) {
-        for (const productData of data.products){
-            if(productData.category){
-                 const catName = typeof productData.category === 'object' ? productData.category.name : productData.category;
-                 const category = await Category.findOne({name: catName});
-                
-                if(category) {
-                    productData.category = category._id;
-                }
-            }
-            await Product.create(productData);
-            results.products++;
-        }
+        initProducts(data);
     }
 
     if(data.orders?.length) {

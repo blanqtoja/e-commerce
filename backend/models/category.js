@@ -1,6 +1,3 @@
-// Kategoria: 
-// nazwa (typu tekst) - Kategorie można uznać za predefiniowane, tzn. nie potrzeba API dla ich dodawania/usuwania ale zestaw dopuszczanych kategorii powinien znajdować się w bazie danych. 
-// Kategorie mają strukturę płaską, czyli nie ma "podkategorii"
 import mongoose from 'mongoose';
 
 const categorySchema = new mongoose.Schema({
