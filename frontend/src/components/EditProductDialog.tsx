@@ -24,6 +24,7 @@ interface EditProductDialogProps {
   product: Product
 }
 
+//todo: w edycji produktu dodaj identyczny mechanizm zmiany kategorii jak w addPrductDialog - SelectCategories.tsx
 export function EditProductDialog({ product }: EditProductDialogProps) {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
